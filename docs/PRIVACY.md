@@ -43,6 +43,21 @@ Android 有单测逐条尝试 7 种泄漏键，全部必须抛错。
 `avatarRef` 只是应用沙盒内的本地不透明 ID（例如 `local-avatar-7f3a`），不对应任何相册标识符或文件路径；
 头像原图保存在应用沙盒，随工程删除而删除。
 
+`avatarRef` 的取值受 schema 模式约束（`$defs/localRef.pattern`）：只允许 `local-…`、`uuid:…`、`asset:<数字>`；
+`file://`、`ph://`、`content://`、绝对路径一律拒绝。也就是说，即使有人手工改工程文件，也无法通过
+`avatarRef` 让它去读取用户沙盒之外的任何文件。
+
+## 各端的落点（可审计）
+
+| 端 | 头像存储 | 导出 | 代码位置 |
+| --- | --- | --- | --- |
+| Android | **仅内存**（当前版本）：编辑会话结束即丢弃，不落盘（`encodePng`/`decodePng` 已就绪，接目录即可） | MediaStore 新建行（`DCIM/AvatarPin`，`IS_PENDING` 先占位后发布） | `editor/AvatarStore.kt`、`media/MediaStoreWriter.kt` |
+| iOS | 应用沙盒 `Application Support/Avatars`，重绘为无元数据 PNG | `PHAssetCreationRequest` 新建资源 | `Editor/AvatarStore.swift`、`Media/PhotoLibraryService.swift` |
+| Web 演示 | 只在内存/IndexedDB 内，不上传 | 浏览器下载 PNG | `web/src/` |
+
+两端都只在**导入时**使用照片的 EXIF 方向信息（用于得到"已应用方向"的画布尺寸），
+不读取、不保留 GPS；导出不写回 GPS 字段。
+
 ## 日志与崩溃
 
 * 日志只记录状态与错误码（如 `export_failed:disk_full`），不含文件名、坐标以外的素材信息。
