@@ -47,14 +47,14 @@ iOS 代码也**从未编译过**（本机无 macOS）。所以"能编译"和"相
 | 人脸检测 → 人物列表（阅读顺序） | ✅（演示素材 / 手工标注） | 🟡 ML Kit bundled（离线），检测质量待真机 | 🟡 Vision，待真机 |
 | 逐人分配头像 → 自动定位（直径 = 脸宽 × 1.15） | ✅ | ✅ 几何/合成像素级单测 | 🟡 同公式，待 mac 上跑 XCTest |
 | 用户修正优先、撤销、层级、避让人脸 | ✅ | ✅ 单测覆盖 | 🟡 |
-| 静态照片全分辨率导出（不改原图） | ✅ PNG | ✅ 代码 + 131 项 JVM 单测 | 🟡 代码 + XCTest，未编译 |
+| 静态照片全分辨率导出（不改原图） | ✅ PNG | ✅ 代码 + 135 项 JVM 单测 | 🟡 代码 + XCTest，未编译 |
 | Motion Photo 1.0 探测 / 重封装 | — | ✅ 纯 Kotlin，含音轨透传与自检 | — |
 | 动态照片导出到相册 | — | 🟡 代码完成，**相册可见性与长按播放必须真机验收** | — |
 | Live Photo 渲染导出 | — | — | 🟡 `PHLivePhotoEditingContext`，**必须真机验收** |
 | 视频逐帧人脸轨迹跟随 | — | 🟡 轨迹模型 + 插值 + 断档标注已测；导出目前用封面帧位置 | 🟡 同上 |
 | 工程文件 `AvatarPinProject.json` 跨端一致 | ✅ | ✅ | 🟡 静态校验逐条比对 |
 
-> 诚实说明：所有自动化测试都在 Linux 上跑（Node 55 项 / Kotlin JVM 131 项 / Rust 40 项 / Python 静态校验 395 项），**任何"相册识别、声音保留、长按播放、再次编辑"的结论都必须按 [真机验收清单](docs/DEVICE_TEST_CHECKLIST.md) 现场执行**，没有真机记录的能力一律不标"已验证"（Android 单测里有一条断言专门守着这条规矩）。
+> 诚实说明：所有自动化测试都在 Linux 上跑（Node 55 项 / Kotlin JVM 135 项 / Rust 40 项 / Python 静态校验 395 项），**任何"相册识别、声音保留、长按播放、再次编辑"的结论都必须按 [真机验收清单](docs/DEVICE_TEST_CHECKLIST.md) 现场执行**，没有真机记录的能力一律不标"已验证"（Android 单测里有一条断言专门守着这条规矩）。
 >
 > 具体悬空项：① iOS 代码从未编译（`A6`）；② Rust 到 Android/iOS 的静态库交叉编译从未跑通（`A8`，本机缺 target 与 NDK）；
 > ③ 全部 D 类真机验收未执行。
@@ -75,7 +75,7 @@ npm run serve     # http://127.0.0.1:5173  浏览器打开，选择演示素材�
 
 ```bash
 cd android
-gradle :app:testDebugUnitTest --offline   # 131 项 JVM 单测（无需设备）
+gradle :app:testDebugUnitTest --offline   # 135 项 JVM 单测（无需设备）
 gradle :app:assembleDebug --offline       # 需要 Android SDK（ANDROID_HOME）；产出 debug APK
 gradle :app:lintDebug --offline           # lint 开启 abortOnError
 ```

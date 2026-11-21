@@ -25,7 +25,7 @@
 | --- | --- | --- | --- |
 | A1 | 共享协议与能力矩阵 | `cd contracts && node --test tests/*.test.mjs` | ✅ 16 项通过：示例全部合法；`additionalProperties:false` 生效；能力矩阵枚举与两端一致 |
 | A2 | Web 演示（几何/渲染/导出/工程 JSON） | `cd web && npm test` | ✅ 39 项通过；导出的 project JSON 通过 `contracts/validate.mjs` |
-| A3 | Android JVM 单测 | `cd android && gradle :app:testDebugUnitTest --offline` | ✅ 131 项通过（探测/重封装、音轨透传与自检、轨迹、合成像素断言、编辑状态机、MediaStore 行字段） |
+| A3 | Android JVM 单测 | `cd android && gradle :app:testDebugUnitTest --offline` | ✅ 135 项通过（探测/重封装、音轨透传与自检、轨迹、合成像素断言、编辑状态机、MediaStore 行字段） |
 | A4 | Android 构建 + lint | `cd android && gradle :app:assembleDebug :app:lintDebug --offline` | ✅ `BUILD SUCCESSFUL`，产出 `app-debug.apk`；lint `abortOnError` 下零 error |
 | A5 | iOS 工程静态校验 | `python3 ios/scripts/check_project.py` | ✅ `project OK`（395 项）：pbxproj 真解析、scheme 与 target 关系、源码文件存在、与 `contracts/` 逐条比对、无联网代码 |
 | A6 | iOS 单元测试 | `xcodebuild -scheme AvatarPin test` | ⬜ 需 macOS：86 个 XCTest 用例已写，本机无法执行；**iOS 代码从未编译过**，以此命令为准 |
