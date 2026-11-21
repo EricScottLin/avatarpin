@@ -1,10 +1,18 @@
 <?xml version="1.0" encoding="utf-8"?>
-<manifest xmlns:android="http://schemas.android.com/apk/res/android">
+<manifest xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:tools="http://schemas.android.com/tools">
 
     <!--
       隐私：本应用完全离线、无账号、无网络上传。
-      ML Kit 使用 bundled 模型，因此不需要 INTERNET 权限，也不需要任何账号。
+      ML Kit 使用 bundled 模型，因此**不需要** INTERNET 权限，也不需要任何账号。
+
+      但 `com.google.mlkit:face-detection` 的 AAR 会在 manifest 里声明
+      `android.permission.INTERNET` 与 `ACCESS_NETWORK_STATE`（用于可选的模型下载/遥测链路），
+      合并后就会出现在我们的 APK 里，和我上面这句承诺矛盾——用户看权限列表会以为本应用能联网。
+      所以这里显式移除；`packaged_manifests` 有单测/脚本守着（见 app/src/test/.../ManifestPrivacyTest.kt）。
     -->
+    <uses-permission android:name="android.permission.INTERNET" tools:node="remove" />
+    <uses-permission android:name="android.permission.ACCESS_NETWORK_STATE" tools:node="remove" />
     <uses-permission android:name="android.permission.ACCESS_MEDIA_LOCATION" />
 
     <uses-feature

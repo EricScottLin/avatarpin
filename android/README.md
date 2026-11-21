@@ -11,7 +11,7 @@ Android SDK 在 `/opt/android-sdk`。
 ```bash
 export JAVA_HOME=/usr/lib/jvm/java-17-openjdk-amd64
 export ANDROID_HOME=/opt/android-sdk
-gradle :app:testDebugUnitTest --offline     # 128 项 JVM 单测（无需设备）
+gradle :app:testDebugUnitTest --offline     # 131 项 JVM 单测（无需设备）
 gradle :app:assembleDebug --offline         # 产出 app/build/outputs/apk/debug/app-debug.apk
 gradle :app:lintDebug --offline             # abortOnError = true，必须零 error
 ```
@@ -73,3 +73,22 @@ app/src/main/java/app/avatarpin/
 - 厂商私有动态照片格式只探测 + 降级为静态照片。
 - HDR / 10-bit 源导出为 8-bit SDR 并提示。
 - debug APK 约 98 MB（bundled ML Kit 模型），发布需按 ABI 拆分。
+
+## 权限（隐私闸门）
+
+最终 APK 的 manifest 里只应有：
+
+| 权限 | 为什么需要 |
+| --- | --- |
+| `android.permission.ACCESS_MEDIA_LOCATION` | 读取动态照片里内嵌视频的位置（Exif/XMP 里的 `Container:Directory`），纯本地 |
+| `app.avatarpin.DYNAMIC_RECEIVER_NOT_EXPORTED_PERMISSION` | AndroidX 内部广播保护，由依赖自动声明 |
+
+`com.google.mlkit:face-detection` 的 AAR 自己声明了 `INTERNET` 与 `ACCESS_NETWORK_STATE`，
+合并后会出现在 APK 里——这与"完全离线"的承诺矛盾，所以 `AndroidManifest.xml` 用
+`tools:node="remove"` 显式撤掉。三道防线：
+
+```bash
+gradle :app:testDebugUnitTest --offline      # ManifestPrivacyTest：读合并产物断言权限集合
+aapt2 dump permissions app/build/outputs/apk/debug/app-debug.apk   # 真正打出来的 APK
+adb shell dumpsys package app.avatarpin | grep -i permission       # 装到设备上再看一次
+```

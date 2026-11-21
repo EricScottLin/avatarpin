@@ -14,6 +14,7 @@ AvatarPin 是**离线、本地、无账号**的应用。本文件给出可审计
 | 账户 / 广告 / 分析 SDK | 不接入。 |
 | 远程配置 / 云端推理 | 不接入。 |
 | 网络请求 | 应用自身不发起。唯一例外：用户选取的 iCloud 原片未下载到本机时，由 iOS 系统负责下载。 |
+| 声明的权限 | Android 最终 APK 只声明 `ACCESS_MEDIA_LOCATION`（读取动态照片内嵌视频位置，纯本地）与 AndroidX 内部的接收器保护权限；`INTERNET` / `ACCESS_NETWORK_STATE` 虽然被 ML Kit 的 AAR 带进来，已用 `tools:node="remove"` 移除，并有单测守着。iOS 只有 `NSPhotoLibraryAddUsageDescription`（+ 选择器本身不需要整库权限）。 |
 | 原件 | 永不覆盖、永不设置 `contentEditingOutput`；只新建资产。取消或失败时清理临时文件与半成品资产。 |
 
 ## 工程文件（AvatarPinProject.json）允许字段
