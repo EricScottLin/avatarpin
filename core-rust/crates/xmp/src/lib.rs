@@ -77,6 +77,8 @@ pub struct XmpInfo {
     pub properties: Vec<Property>,
     /// `Container:Directory` 的条目（按文档顺序）。
     pub container_items: Vec<ContainerItem>,
+    /// 是否出现了 `Container:Directory`（Google Motion Photo 1.0 的容器目录）。
+    pub has_container_directory: bool,
     /// 是否出现过 `rdf:Description`（用于区分“有 XMP 但没相关属性”）。
     pub has_rdf_description: bool,
 }
@@ -141,9 +143,11 @@ impl XmpInfo {
     }
 
     /// 封面在视频中的偏移（微秒）。规范默认是视频中点，这里只在显式声明时返回。
+    ///
+    /// 注意：传统封装的 `MicroVideoPresentationTimestampUs` 与封面时刻不是同一概念
+    /// （它是视频起始时间戳），不要混用。
     pub fn cover_offset_us(&self) -> Option<u64> {
         self.get_u64(NS_GOOGLE_CAMERA, "MotionPhotoCoverOffsetUs")
-            .or_else(|| self.get_u64(NS_GOOGLE_CAMERA, "MicroVideoOffset"))
     }
 
     /// 传统 MicroVideo 的视频长度（字节，XMP 中声明）。
@@ -268,6 +272,7 @@ pub fn parse_str(text: &str) -> XmpInfo {
                 }
                 // 目录 / 条目状态机
                 if !in_item && (el_name.contains("Directory") && !el_name.contains("Container:Item")) {
+                    info.has_container_directory = true;
                     if !self_closing {
                         in_directory += 1;
                     }

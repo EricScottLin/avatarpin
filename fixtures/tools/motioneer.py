@@ -89,10 +89,10 @@ NS_ITEM = "http://ns.google.com/photos/1.0/container/item/"
 
 
 def make_standard_xmp(video_length: int, presentation_us: int | None, video_mime: str = "video/mp4") -> bytes:
-    ts = (
-        f'GCamera:MotionPhotoPresentationTimestampUs="{presentation_us}"'
-        if presentation_us is not None
-        else ""
+    # 注意：XMP 里只能出现一处 MotionPhotoPresentationTimestampUs，
+    # 否则扫描式解析器（Rust/Android）会取到先出现的那个值。
+    ts_attr = "" if presentation_us is None else (
+        f'\n    GCamera:MotionPhotoPresentationTimestampUs="{presentation_us}"'
     )
     xml = f"""<?xpacket begin="" id="W5M0MpCehiHzreSzNTczkc9d"?>
 <x:xmpmeta xmlns:x="{NS_X}">
@@ -100,8 +100,7 @@ def make_standard_xmp(video_length: int, presentation_us: int | None, video_mime
   <rdf:Description rdf:about=""
     xmlns:GCamera="{NS_CAMERA}"
     GCamera:MotionPhoto="1"
-    GCamera:MotionPhotoVersion="1"
-    GCamera:MotionPhotoPresentationTimestampUs="0" {ts}>
+    GCamera:MotionPhotoVersion="1"{ts_attr}>
    <Container:Directory xmlns:Container="{NS_CONTAINER}">
     <rdf:Seq>
      <rdf:li rdf:parseType="Resource">

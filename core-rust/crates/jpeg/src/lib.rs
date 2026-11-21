@@ -51,7 +51,8 @@ fn is_soi(data: &[u8], i: usize) -> bool {
     data.get(i) == Some(&0xFF) && data.get(i + 1) == Some(&0xD8)
 }
 
-fn is_eoi(data: &[u8], i: usize) -> bool {
+/// 某位置是否为 EOI（测试与外部校验用）。
+pub fn is_eoi(data: &[u8], i: usize) -> bool {
     data.get(i) == Some(&0xFF) && data.get(i + 1) == Some(&0xD9)
 }
 
@@ -76,14 +77,12 @@ pub fn parse(data: &[u8]) -> Result<JpegLayout, &'static str> {
             i += 1;
             continue;
         }
-        let mut marker = data[i + 1];
-        // 填充 0xFF
+        // 跳过 0xFF 填充后取真正的标记字节
         let mut j = i;
         while data.get(j) == Some(&0xFF) {
             j += 1;
         }
-        let Some(&m) = data.get(j) else { break };
-        marker = m;
+        let Some(&marker) = data.get(j) else { break };
         let seg_start = j - 1;
         if marker == 0xD8 {
             // 内嵌另一张 JPEG（MPO 第二图或缩略图）：跳过到其 EOI 之后
@@ -119,9 +118,10 @@ pub fn parse(data: &[u8]) -> Result<JpegLayout, &'static str> {
             end: seg_end,
         });
         if marker == 0xDA {
-            // SOS：扫描到 EOI（跳过 0xFF00 填充和 RST 标记）
+            // SOS：扫描到 EOI（跳过 0xFF00 填充与 RST 标记）
             layout.has_sos = true;
             let mut k = seg_end;
+            let mut resumed_at: Option<usize> = None;
             while k + 1 < data.len() {
                 if data[k] == 0xFF {
                     let next = data[k + 1];
@@ -133,27 +133,19 @@ pub fn parse(data: &[u8]) -> Result<JpegLayout, &'static str> {
                         k += 2;
                         continue;
                     }
-                    // 遇到新的段（部分编码器在扫描后还有 APPn）：继续按段解析
+                    // 扫描数据之后又有新段（少数编码器/拼接文件）：回到段解析循环
                     if (0xC0..=0xFE).contains(&next) {
-                        i = k;
-                        layout.segments.push(Segment {
-                            marker: 0,
-                            data_offset: 0,
-                            data_length: 0,
-                            start: k,
-                            end: k,
-                        });
+                        resumed_at = Some(k);
                         break;
                     }
                 }
                 k += 1;
             }
-            if layout.eoi.is_some() {
-                layout.segments.retain(|s| s.marker != 0);
-                return Ok(layout);
+            match resumed_at {
+                Some(next) => i = next,
+                None => return Ok(layout), // 没找到 EOI（截断）
             }
-            // 没找到 EOI（截断）
-            return Ok(layout);
+            continue;
         }
         i = seg_end;
     }

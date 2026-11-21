@@ -1,6 +1,7 @@
 [workspace]
 resolver = "2"
 members = [
+  ".",
   "crates/common",
   "crates/xmp",
   "crates/jpeg",
@@ -14,6 +15,28 @@ edition = "2021"
 rust-version = "1.75"
 license = "proprietary"
 authors = ["AvatarPin"]
+
+# 顶层 crate：只用来挂 CLI examples（探测工具与 fixtures 校验），不含业务代码。
+[package]
+name = "avatarpin-tools"
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+license.workspace = true
+authors.workspace = true
+publish = false
+
+[[example]]
+name = "probe"
+path = "examples/probe.rs"
+
+[[example]]
+name = "verify_fixtures"
+path = "examples/verify_fixtures.rs"
+
+[dependencies]
+avatarpin-probe = { path = "crates/probe" }
+avatarpin-jpeg = { path = "crates/jpeg" }
 
 [profile.release]
 opt-level = "s"

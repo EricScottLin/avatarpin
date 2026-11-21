@@ -6,8 +6,8 @@
     {
       "id": "standard-3s-audio",
       "file": "media/standard-3s-audio.jpg",
-      "bytes": 2290,
-      "sha256": "71cb49a6ee4d4c306daa7ef26cfc6c9ce06f17fca800c8005d7bf6b3bad19ba8",
+      "bytes": 2243,
+      "sha256": "d1f80c80d43b6e813f87c97a96ff38d5bb9146e8fdbca5ed1e425c1752b6983c",
       "mime": "image/jpeg",
       "width": 320,
       "height": 240,
@@ -25,8 +25,8 @@
     {
       "id": "standard-3s-silent",
       "file": "media/standard-3s-silent.jpg",
-      "bytes": 1930,
-      "sha256": "3c09c95604a9279691fb178179eb79ce3f2bdd3d224908eb8b722d26aa2a5dca",
+      "bytes": 1883,
+      "sha256": "48f021b7497dfc300fe305502304b5917e117284199ad78feb7998d63c3903f9",
       "mime": "image/jpeg",
       "width": 320,
       "height": 240,
@@ -44,8 +44,8 @@
     {
       "id": "standard-no-timestamp",
       "file": "media/standard-no-timestamp.jpg",
-      "bytes": 2239,
-      "sha256": "59efbe1bfb171b8eb9bea65c1511e2f50a727bb57198d80dfb68102e3c315096",
+      "bytes": 2187,
+      "sha256": "be4051119f974694cfee98290c72f2f8f744e8a2ccaac8e2abfc5ee1345328bc",
       "mime": "image/jpeg",
       "width": 320,
       "height": 240,
@@ -96,8 +96,8 @@
     {
       "id": "corrupt-length",
       "file": "media/corrupt-length.jpg",
-      "bytes": 2290,
-      "sha256": "c0e3ee4998e5611fa36960a1e830de3092334419d9d31af4f3bcbe97c3650456",
+      "bytes": 2243,
+      "sha256": "10b3b287c77b70f511038b67fd6b52fb6c386a7ea2f35ac967ee5265f35ec915",
       "mime": "image/jpeg",
       "width": 320,
       "height": 240,

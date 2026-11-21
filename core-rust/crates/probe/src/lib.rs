@@ -170,9 +170,13 @@ fn probe_jpeg(data: &[u8]) -> Result<Option<MotionBundle>, ProbeError> {
         return Err(ProbeError::NoVideoData);
     }
 
-    if is_standard || has_container_directory(&xmp) {
+    if has_container_directory(&xmp) {
         let bundle = probe_standard(data, primary_len, total, &xmp, vendor_hints)?;
         return Ok(Some(bundle));
+    }
+    if is_standard {
+        // 标准封装声称是 MotionPhoto 但没有 Container Directory：无法定位视频
+        return Err(ProbeError::BadContainerDirectory);
     }
 
     // 传统 MicroVideo：XMP 给出视频长度
@@ -225,7 +229,7 @@ fn probe_jpeg(data: &[u8]) -> Result<Option<MotionBundle>, ProbeError> {
 }
 
 fn has_container_directory(xmp: &xmp::XmpInfo) -> bool {
-    !xmp.container_items.is_empty()
+    xmp.has_container_directory
 }
 
 fn probe_standard(
@@ -441,8 +445,9 @@ mod tests {
         let video = testutil::make_mp4(timescale, duration, &handlers);
         let video_len = video_len_override.unwrap_or(video.len() as u64);
         let xmp_len_placeholder = 4096usize;
-        let jpeg_no_xmp = testutil::make_jpeg(&[], &[]);
-        let primary_len = jpeg_no_xmp.len() as u64 + xmp_len_placeholder as u64;
+        // 主图长度固定：无 XMP 的 JPEG + 预留的 APP1 槽位
+        let jpeg_base = testutil::make_jpeg(&[], &[]).len() as u64;
+        let primary_len = jpeg_base + xmp_len_placeholder as u64;
         let xml = format!(
             r#"<x:xmpmeta xmlns:x="adobe:ns:meta/"><rdf:RDF xmlns:rdf="http://www.w3.org/1999/02/22-rdf-syntax-ns#">
   <rdf:Description rdf:about="" xmlns:GCamera="http://ns.google.com/photos/1.0/camera/"
@@ -460,8 +465,14 @@ mod tests {
                 .unwrap_or_default(),
             video_len
         );
-        let mut app1 = testutil::make_xmp_app1(&xml);
-        app1.resize(xmp_len_placeholder, b' ');
+        // APP1 段的总开销 = 2(marker) + 2(长度字段) + XMP 标识头 + XML
+        let xmp_overhead = 4 + avatarpin_jpeg::XMP_APP1_ID.len() + xml.len();
+        assert!(
+            xmp_overhead <= xmp_len_placeholder,
+            "xmp too large for reserved slot: {xmp_overhead} > {xmp_len_placeholder}"
+        );
+        let padding = xmp_len_placeholder - xmp_overhead;
+        let app1 = testutil::make_xmp_app1(&format!("{xml}{}", " ".repeat(padding)));
         let jpeg = testutil::make_jpeg(&[(0xE1, app1)], &[]);
         assert_eq!(jpeg.len() as u64, primary_len, "placeholder must make layout predictable");
         let mut out = jpeg;
@@ -473,6 +484,18 @@ mod tests {
     fn plain_jpeg_is_not_a_motion_photo() {
         let jpeg = testutil::make_jpeg(&[], &[]);
         assert_eq!(probe_motion_photo(&jpeg), Ok(None));
+    }
+
+    /// 在字节层面等长替换（只改 XMP 文本，不改变文件布局）。
+    fn patch_lexical(data: &[u8], from: &[u8], to: &[u8]) -> Vec<u8> {
+        assert_eq!(from.len(), to.len(), "patch must preserve length");
+        let position = data
+            .windows(from.len())
+            .position(|w| w == from)
+            .expect("pattern not found");
+        let mut out = data.to_vec();
+        out[position..position + to.len()].copy_from_slice(to);
+        out
     }
 
     #[test]
@@ -542,12 +565,10 @@ mod tests {
 
     #[test]
     fn malformed_container_directory_is_rejected() {
-        // 视频项声明在中间但没有 Primary 作为第一段
-        let mut data = build_standard(90000, 90000, false, None, None);
-        let xml = String::from_utf8_lossy(data).to_string();
-        let patched = xml.replace("Item:Semantic=\"Primary\"", "Item:Semantic=\"Unknown\"");
-        data = patched.into_bytes();
-        let err = probe_motion_photo(&data).unwrap_err();
+        // 把第一项（主图）的语义改成未知：容器目录不再以 Primary/Length=0 开头
+        let data = build_standard(90000, 90000, false, None, None);
+        let patched = patch_lexical(&data, b"Item:Semantic=\"Primary\"", b"Item:Semantic=\"Unknown\"");
+        let err = probe_motion_photo(&patched).unwrap_err();
         assert!(matches!(err, ProbeError::BadContainerDirectory | ProbeError::BadVideo(_)), "got {err:?}");
     }
 

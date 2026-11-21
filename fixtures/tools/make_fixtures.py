@@ -43,6 +43,8 @@ def jpeg_dimensions(blob: bytes) -> tuple[int, int]:
 
 def corrupt_length(blob: bytes) -> bytes:
     """把 XMP 里声明的视频长度改小 100 字节，模拟“偏移量过期”的畸形封装。"""
+    # 定位到「视频项」的 Length：它在 Item:Semantic="MotionPhoto" 之前，
+    # 且整份 XMP 里 Item:Length 出现两次（主图为 0）
     idx = blob.find(b'Item:Semantic="MotionPhoto"')
     assert idx > 0
     start = blob.rfind(b'Item:Length="', 0, idx)

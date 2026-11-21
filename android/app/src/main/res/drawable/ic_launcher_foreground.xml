@@ -1,0 +1,18 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- 应用图标前景：外圈橙色圆环 + 中间人物剪影（"头像贴"） -->
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="108dp"
+    android:height="108dp"
+    android:viewportWidth="108"
+    android:viewportHeight="108">
+    <path
+        android:fillColor="#FF7A45"
+        android:fillType="evenOdd"
+        android:pathData="M54,16A38,38 0,1 1,53.99 16ZM54,24A30,30 0,1 0,54.01 24Z" />
+    <path
+        android:fillColor="#FF7A45"
+        android:pathData="M54,44m-10,0a10,10 0,1 1,20 0a10,10 0,1 1,-20 0" />
+    <path
+        android:fillColor="#FF7A45"
+        android:pathData="M34,78C34,66 43,60 54,60C65,60 74,66 74,78L74,80L34,80Z" />
+</vector>
