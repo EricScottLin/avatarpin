@@ -14,7 +14,7 @@
 | 样本 manifest | `node fixtures/tools/verify_manifest.mjs fixtures/manifest.json` | ✅ manifest OK |
 | Rust 格式核心 | `cd core-rust && cargo test --workspace --offline` | ✅ 40 项通过 |
 | Rust ↔ 样本交叉校验 | `cargo run --offline --quiet --example verify_fixtures -- ../fixtures/manifest.json` | ✅ fixtures OK |
-| Android 单元测试 | `cd android && gradle :app:testDebugUnitTest --offline` | ✅ 120 项通过 |
+| Android 单元测试 | `cd android && gradle :app:testDebugUnitTest --offline` | ✅ 125 项通过 |
 | Android 构建 + lint | `gradle :app:assembleDebug :app:lintDebug --offline` | ✅ BUILD SUCCESSFUL，`app-debug.apk` 已产出 |
 | iOS 工程静态校验 | `python3 ios/scripts/check_project.py` | ✅ project OK（本机无 Xcode，见 §4） |
 
@@ -28,7 +28,7 @@
 | SwiftUI Xcode 工程 + 相册权限描述 | `ios/AvatarPin.xcodeproj/project.pbxproj`、`ios/AvatarPin/Info.plist` | 🟡 结构由 `ios/scripts/check_project.py` 校验；**首次在 mac 上打开需配置签名 Team**，本机无 Xcode 无法执行 `xcodebuild` |
 | P0 前两项：真实扩展名 / 预览与导出素材一致 | `ios/AvatarPin/Media/`、`android/.../media/MediaStoreWriter.kt`、`android/.../editor/EditorSession.kt` | 🟡 代码 + 单测；真实判定需真机 |
 | Project JSON schema + 工程文件随导出保存 | `contracts/avatarpin-project.schema.json` + 两端模型 | ✅（三端读同一份示例文件） |
-| Android 编辑器 + 格式探测测试 | `android/app/src/main/java/app/avatarpin/` | ✅（120 项 JVM 单测） |
+| Android 编辑器 + 格式探测测试 | `android/app/src/main/java/app/avatarpin/` | ✅（125 项 JVM 单测） |
 | iPhone 冒烟："导出后仍是 Live Photo" | `docs/reports/IOS_DEVICE_REPORT.md`（模板） | ⬜ 需真机 |
 
 > 关于"原型源码迁入"：蓝图引用的 `LiveAvatar-iOS-MVP.zip` 未随设计文档提供，`ios/` 是按蓝图第 5 节的责任划分**独立重写**的（见 §6 风险 1）。

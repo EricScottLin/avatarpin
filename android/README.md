@@ -11,7 +11,7 @@ Android SDK 在 `/opt/android-sdk`。
 ```bash
 export JAVA_HOME=/usr/lib/jvm/java-17-openjdk-amd64
 export ANDROID_HOME=/opt/android-sdk
-gradle :app:testDebugUnitTest --offline     # 120 项 JVM 单测（无需设备）
+gradle :app:testDebugUnitTest --offline     # 125 项 JVM 单测（无需设备）
 gradle :app:assembleDebug --offline         # 产出 app/build/outputs/apk/debug/app-debug.apk
 gradle :app:lintDebug --offline             # abortOnError = true，必须零 error
 ```

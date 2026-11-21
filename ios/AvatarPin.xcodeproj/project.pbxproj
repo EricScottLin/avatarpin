@@ -7,7 +7,7 @@
 	objects = {
 
 /* Begin PBXBuildFile section */
-		A1B1000000000000000000B1 /* AvatarPinProjectTests.xctest in Copy Files */ = {isa = PBXBuildFile; };
+		A1B100000000000000000000B1 /* AvatarPinProjectTests.xctest in Copy Files */ = {isa = PBXBuildFile; };
 /* End PBXBuildFile section */
 
 /* Begin PBXContainerItemProxy section */
