@@ -28,11 +28,18 @@ avatar-pin/
   screenshots/     # 界面截图与导出结果
 ```
 
+## 现在到哪一步了（一句话版）
+
+Web 演示、Android 客户端的编辑器与导出链路、iOS 工程与全部业务代码、共享契约与 Rust 格式核心都写完了，
+自动化闸门（Node / Kotlin JVM / Rust / Python 静态校验）全绿；**但没有任何一台真机跑过**，
+iOS 代码也**从未编译过**（本机无 macOS）。所以"能编译"和"相册里真的能用"这两件事都还悬着，
+详见 [开发计划与进度](docs/PLAN.md)。
+
 ## 平台能力现状
 
 每项能力的"支持"定义见 [验收门槛](docs/ACCEPTANCE.md)：相册识别为动态照片、封面有头像、播放每帧头像不跨人、音频存在、可再次打开、原件未变。
 
-图例：✅ 自动化测试覆盖 · 🟡 代码完成、必须真机/设备验证 · ⬜ 未实现
+图例：✅ 自动化测试覆盖 · 🟡 代码完成、必须真机/设备验证 · ⬜ 未实现（或本机无条件执行）
 
 | 能力 | Web 演示 | Android | iOS |
 | --- | --- | --- | --- |
@@ -40,14 +47,17 @@ avatar-pin/
 | 人脸检测 → 人物列表（阅读顺序） | ✅（演示素材 / 手工标注） | 🟡 ML Kit bundled（离线），检测质量待真机 | 🟡 Vision，待真机 |
 | 逐人分配头像 → 自动定位（直径 = 脸宽 × 1.15） | ✅ | ✅ 几何/合成像素级单测 | 🟡 同公式，待 mac 上跑 XCTest |
 | 用户修正优先、撤销、层级、避让人脸 | ✅ | ✅ 单测覆盖 | 🟡 |
-| 静态照片全分辨率导出（不改原图） | ✅ PNG | ✅ 代码 + 128 项 JVM 单测 | 🟡 |
+| 静态照片全分辨率导出（不改原图） | ✅ PNG | ✅ 代码 + 128 项 JVM 单测 | 🟡 代码 + XCTest，未编译 |
 | Motion Photo 1.0 探测 / 重封装 | — | ✅ 纯 Kotlin，含音轨透传与自检 | — |
 | 动态照片导出到相册 | — | 🟡 代码完成，**相册可见性与长按播放必须真机验收** | — |
 | Live Photo 渲染导出 | — | — | 🟡 `PHLivePhotoEditingContext`，**必须真机验收** |
 | 视频逐帧人脸轨迹跟随 | — | 🟡 轨迹模型 + 插值 + 断档标注已测；导出目前用封面帧位置 | 🟡 同上 |
-| 工程文件 `AvatarPinProject.json` 跨端一致 | ✅ | ✅ | 🟡 |
+| 工程文件 `AvatarPinProject.json` 跨端一致 | ✅ | ✅ | 🟡 静态校验逐条比对 |
 
-> 诚实说明：所有自动化测试都在 Linux 上跑（Node / Kotlin JVM / Rust / Python 静态校验），**任何"相册识别、声音保留、长按播放、再次编辑"的结论都必须按 [真机验收清单](docs/DEVICE_TEST_CHECKLIST.md) 现场执行**，没有真机记录的能力一律不标"已验证"（Android 单测里有一条断言专门守着这条规矩）。
+> 诚实说明：所有自动化测试都在 Linux 上跑（Node 55 项 / Kotlin JVM 128 项 / Rust 40 项 / Python 静态校验 395 项），**任何"相册识别、声音保留、长按播放、再次编辑"的结论都必须按 [真机验收清单](docs/DEVICE_TEST_CHECKLIST.md) 现场执行**，没有真机记录的能力一律不标"已验证"（Android 单测里有一条断言专门守着这条规矩）。
+>
+> 具体悬空项：① iOS 代码从未编译（`A6`）；② Rust 到 Android/iOS 的静态库交叉编译从未跑通（`A8`，本机缺 target 与 NDK）；
+> ③ 全部 D 类真机验收未执行。
 
 ## 快速开始
 
@@ -65,16 +75,20 @@ npm run serve     # http://127.0.0.1:5173  浏览器打开，选择演示素材�
 
 ```bash
 cd android
-./gradlew :app:testDebugUnitTest    # JVM 单元测试（无需设备）
-./gradlew :app:assembleDebug        # 需要 Android SDK（ANDROID_HOME）
+gradle :app:testDebugUnitTest --offline   # 128 项 JVM 单测（无需设备）
+gradle :app:assembleDebug --offline       # 需要 Android SDK（ANDROID_HOME）；产出 debug APK
+gradle :app:lintDebug --offline           # lint 开启 abortOnError
 ```
 
 ### iOS
 
 ```bash
 cd ios
+python3 scripts/check_project.py      # Linux 上可跑：工程结构 + 与 contracts/ 逐条比对（395 项）
 xcodebuild -project AvatarPin.xcodeproj -scheme AvatarPin -destination 'platform=iOS Simulator,name=iPhone 15' test
 ```
+
+注意：`check_project.py` 通过**不代表能编过**——本机没有 Swift 工具链，类型检查只能在 macOS 上做。
 
 真正验证"导出后仍是 Live Photo"必须在实体 iPhone 上按 [真机验收清单](docs/DEVICE_TEST_CHECKLIST.md) 执行，并填写 [iOS 真机测试报告](docs/reports/IOS_DEVICE_REPORT.md)。
 
@@ -83,16 +97,19 @@ xcodebuild -project AvatarPin.xcodeproj -scheme AvatarPin -destination 'platform
 ```bash
 cd contracts
 npm test             # 校验 schema、能力矩阵与两端示例
-node validate.mjs ios/examples/sample.AvatarPinProject.json
+node validate.mjs examples/still-photo.AvatarPinProject.json
 ```
+
+契约是严格的：schema 为 `additionalProperties: false`，**三端读到未知字段一律报错**；
+`x-forbiddenKeys` 里的路径/相册标识/经纬度/人脸向量键，在**读取**时也会被拒绝（见 [契约文档](docs/CONTRACTS.md)）。
 
 ### Rust 格式核心
 
 ```bash
 cd core-rust
-cargo test           # XMP / JPEG / ISOBMFF 解析与 Motion Photo 定位
-cargo build --release --target aarch64-linux-android   # Android arm64 静态库
-cargo build --release --target aarch64-apple-darwin    # iOS arm64 静态库
+cargo test --workspace                               # 40 项：XMP / JPEG / ISOBMFF 解析与 Motion Photo 定位
+cargo run --example verify_fixtures -- ../fixtures/manifest.json   # 与 Android 结论交叉验证
+cargo build --release --target aarch64-linux-android # Android arm64 静态库（需 rustup target add；仓库内未验证）
 ```
 
 ## 开发约束（摘录，详见蓝图第 9 节）
