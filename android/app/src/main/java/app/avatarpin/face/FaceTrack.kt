@@ -42,6 +42,16 @@ object FaceTrackBuilder {
     /** 中断超过该时长即判定轨迹断裂（毫秒）。手机常见 30fps 采样，400ms ≈ 12 帧。 */
     const val GAP_TOLERANCE_MS = 400L
 
+    /** 断裂后多久之内重新出现的人脸，视为"同一人被重新捕获"（毫秒）。 */
+    const val MAX_REACQUIRE_MS = 2_000L
+
+    /**
+     * 重新捕获的代价阈值（比 [ASSOCIATION_COST_LIMIT] 宽）：
+     * 代价 = 位移/脸尺寸 + 面积变化，2.8 约等于"人快速移动了 2.5 个脸宽"。
+     * 再宽就有把别人认错的风险，宁可让轨迹断开（用户可修正）。
+     */
+    const val REACQUIRE_COST_LIMIT = 2.8
+
     /** 两次采样中心位移超过该值（相对脸宽）视为跳变。 */
     const val MAX_JUMP_RATIO = 1.5
 
@@ -90,22 +100,40 @@ object FaceTrackBuilder {
             for ((track, det) in matched) {
                 track.add(det)
             }
-            // 未匹配上的轨迹：断档超过容差则收尾并记录"这段不可靠"。
+            // 未匹配上的轨迹：**先不丢弃**。本帧漏检（侧脸、遮挡、单帧抖动）非常常见，
+            // 立刻切段会把同一个人拆成两条轨迹（用户看到两张"同一人"的卡片，还会重复贴头像）。
+            // 这里只做"超时收尾"：隔了超过容差仍未匹配上才算断档，并把断档起点记为不可靠时段的开始。
             // 收尾时机用断档起点而不是当前帧时间，否则会把整段有效画面也标成不可靠。
             for (track in ArrayList(open)) {
                 if (matched.containsKey(track)) continue
-                val last = track.last()
-                if (last != null && frameTime - last.timestampMs > GAP_TOLERANCE_MS) {
+                val last = track.last() ?: continue
+                // >= 而不是 >：采样时间戳常有毫秒级抖动，正好等于容差时也必须收尾
+                if (frameTime - last.timestampMs >= GAP_TOLERANCE_MS) {
                     track.markUncertain(last.timestampMs + GAP_TOLERANCE_MS + 1)
                     done += track
                     open.remove(track)
                 }
             }
             // 新出现的脸：开新轨迹（小到不适合自动跟踪的也要建，但标 needsReview 由调用方决定）。
-            // 注意：新轨迹的首帧可能早于"关闭旧轨迹的那一帧"。这类轨迹要立刻收尾并记录断档，
-            // 否则时间轴会出现静止的空洞（旧位置被硬贴到新位置上）。
+            // 注意：同一段"本来是同一个人的视频"里，上一帧已有关闭的轨迹、本帧又出现人脸，
+            // 说明中间出现了断档（快速位移/MaxJump 断开）。这属于"同一个人被切成两段"，
+            // 而不是画面里凭空多出一个人 —— 因此接续到最近关闭的轨迹上，并由 add() 标出不可靠时段，
+            // 避免 UI 里同一张脸出现两个人像卡片。
+            val continueable = done.filter { it.keyframes.last().timestampMs in (frameTime - MAX_REACQUIRE_MS) until frameTime }
+                .sortedByDescending { it.keyframes.last().timestampMs }
             for (det in frame) {
                 if (det in usedDets) continue
+                val reusable = continueable.firstOrNull { candidate ->
+                    // 重新捕获放宽一倍：人在这段时间里位移可以更大（代价约等于"位移 3 倍脸宽"）
+                    candidate !in open && associationCost(candidate.keyframes.last(), det.rect) <= REACQUIRE_COST_LIMIT
+                }
+                if (reusable != null) {
+                    // 接续：add() 会因间隔过大而把这一段标成不可靠（这正是我们要的诚实标注）
+                    reusable.add(Detection(frameTime, det.rect))
+                    done.remove(reusable)
+                    open += reusable
+                    continue
+                }
                 val track = MutableTrack(serial++)
                 track.add(Detection(frameTime, det.rect))
                 open += track

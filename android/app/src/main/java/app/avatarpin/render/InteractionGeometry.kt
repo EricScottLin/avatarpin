@@ -141,7 +141,9 @@ object InteractionGeometry {
         val dx = small.centerX - large.centerX
         val dy = small.centerY - large.centerY
         val length = kotlin.math.hypot(dx, dy)
-        val (ux, uy) = if (length < 1e-6) 0.0 to -1.0 else max(-1.0, min(1.0, dx / length)) to max(-1.0, min(1.0, dy / length))
+        // 完全同心时没有可用的连线方向：默认向上错开（人像通常脸在上方，向上更不挡人）
+        val (ux, uy) = if (length < 1e-6) 0.0 to -1.0 else dx / length to dy / length
+        // 推开距离要够：至少让两者的重叠降到阈值以下（同心时约为 0.4×大圆直径）
         val shift = min(maxShift, (large.diameter + small.diameter) / 2)
         val moved = AvatarGeometry.clampCircle(
             small.centerX + ux * shift,

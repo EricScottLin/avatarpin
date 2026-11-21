@@ -20,6 +20,11 @@ import kotlin.math.min
 object AvatarGeometry {
 
     /** 头像直径合法范围（画布宽度比例），与 schema 一致。 */
+    /** 归一化量的最小有效精度：1e-4 ≈ 4K 画布下的 0.4px，肉眼不可见。
+     *  浮点抖动（如 0.1 × 0.1 = 0.010000000000000002 被夹到 0.03 后又乘回去）会让
+     *  "夹取后仍越界"这类问题漏到运行时，因此在比较前统一按这个精度取整。 */
+    const val EPSILON = 1e-4
+
     const val MIN_DIAMETER = 0.06
     const val MAX_DIAMETER = 0.45
 
@@ -53,7 +58,8 @@ object AvatarGeometry {
     /** 把头像圆收进画布内（按比例回缩直径，**不改变圆心意义**：圆心也被夹住）。 */
     fun clampCircle(centerX: Double, centerY: Double, diameter: Double, rotationDeg: Double = 0.0): AvatarCircle {
         val d = clamp(diameter, MIN_DIAMETER, MAX_DIAMETER)
-        val r = d / 2
+        // 半径按 EPSILON 向下取整：宁可多缩一点，也绝不让圆越过画面边界（浮点抖动不得漏到运行时）
+        val r = Math.floor(d / 2 / EPSILON) * EPSILON
         return AvatarCircle(
             centerX = clamp(centerX, r, 1 - r),
             centerY = clamp(centerY, r, 1 - r),
@@ -86,7 +92,13 @@ object AvatarGeometry {
         )
     }
 
-    /** 由封面人脸框 + 放置参数计算头像圆。 */
+    /**
+     * 由封面人脸框 + 放置参数计算头像圆。
+     *
+     * 直径规则（与 `web/src/geometry.mjs` 的 `avatarRectForFace` 逐字一致）：
+     * `max(脸宽, 脸高 × 0.72) × scale`，默认 scale = 1.15（即"头像直径 = 脸宽 × 1.15"）；
+     * `lockedDiameter` 优先（"锁定直径"是显式用户意图）；手动 scale 与自动 scale 同口径。
+     */
     fun avatarForFace(face: FaceRect, placement: EffectivePlacement): AvatarCircle {
         val base = max(face.width, face.height * HEIGHT_FALLBACK_RATIO)
         val diameter = placement.lockedDiameter ?: (base * placement.scale)
@@ -116,7 +128,9 @@ object AvatarGeometry {
         val radiusPx: Double get() = diameterPx / 2
     }
 
-    fun toPixels(circle: AvatarCircle, canvasWidth: Int, canvasHeight: Int): PixelCircle {
+    fun toPixels(circle: AvatarCircle, width: Int, height: Int): PixelCircle = toPixels(circle, width.toLong(), height.toLong())
+
+    fun toPixels(circle: AvatarCircle, canvasWidth: Long, canvasHeight: Long): PixelCircle {
         val diameterPx = circle.diameter * canvasWidth
         return PixelCircle(
             centerXPx = circle.centerX * canvasWidth,
@@ -133,6 +147,9 @@ object AvatarGeometry {
         val dy = y * canvasHeight - p.centerYPx
         return dx * dx + dy * dy <= p.radiusPx * p.radiusPx
     }
+
+    /** 按"从左到右、从上到下"的阅读顺序排序人脸（人物列表的默认顺序）。 */
+    fun orderFaces(faces: List<FaceRect>): List<FaceRect> = InteractionGeometry.readingOrder(faces)
 
     /** 按"视觉大小 + 位置"给人物排序：大脸优先，靠左/靠上者更靠前（displayOrder 的生成规则）。 */
     fun orderPeople(people: List<PersonSlot>): List<PersonSlot> = people.sortedWith(

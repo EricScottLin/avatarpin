@@ -1,5 +1,6 @@
 package app.avatarpin.editor
 
+import app.avatarpin.face.FaceTrackEvaluator
 import app.avatarpin.model.AutoPlacement
 import app.avatarpin.model.AvatarPinProject
 import app.avatarpin.model.Canvas
@@ -173,9 +174,11 @@ object EditorCore {
      * 同一 zIndex 内的叠加顺序稳定。
      */
     fun stickersFromPeople(people: List<PersonSlot>): List<Sticker> {
+        // 先按"面积从大到小"定序，再把 zIndex 递增分配：先画的在下面，最后画的小脸在最上面。
+        // （zIndex 必须是递增的，不能倒挂 —— 否则大脸会盖住小脸，小脸彻底看不见）
         val sorted = people.sortedByDescending { it.coverFace.width * it.coverFace.height }
         return sorted.mapIndexedNotNull { index, person ->
-            InteractionGeometry.stickerFor(person, zIndex = sorted.size - index)
+            InteractionGeometry.stickerFor(person, zIndex = index)
         }
     }
 
@@ -219,7 +222,31 @@ object EditorCore {
         hasAudio = hasAudio,
     )
 
-    /** 人脸上所有自动关键帧都改为用户修正（"这一段我确认过了"）。 */
+    /**
+     * 取 [timeMs] 时刻的工程快照：动态照片播放/导出某帧时，把每个人物槽位的
+     * `placement.manual == null` 的人脸位置替换成该时刻轨迹插值结果。
+     *
+     * 规则（与 `docs/CONTRACTS.md` 的 faceTrack 语义一致）：
+     * - 没有轨迹的槽位保持原位（静态照片行为）；
+     * - 用户手动拖过（`manual != null`）的槽位**不跟随**轨迹，永远停在用户放的位置；
+     * - 轨迹在该时刻不可靠 → 状态改为 `trackingUncertain`，UI 需显式提醒而不是假装准确。
+     */
+    fun atTimestamp(project: AvatarPinProject, timeMs: Long): AvatarPinProject {
+        val people = project.people.map { person ->
+            if (person.placement.manual != null) return@map person
+            val track = person.track ?: return@map person
+            val rect = FaceTrackEvaluator.rectAt(track, timeMs) ?: return@map person
+            val uncertain = FaceTrackEvaluator.isUncertain(track, timeMs)
+            val status = when {
+                person.avatarRef == null -> SlotStatus.UNASSIGNED
+                uncertain -> SlotStatus.TRACKING_UNCERTAIN
+                else -> SlotStatus.READY
+            }
+            person.copy(coverFace = rect, status = status)
+        }
+        return project.copy(people = people)
+    }
+
     fun confirmTrack(person: PersonSlot): PersonSlot {
         val track = person.track ?: return person
         return person.copy(

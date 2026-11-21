@@ -70,11 +70,13 @@ object AvatarCompositor {
                 val vert = dx * sinA + dy * cosA
                 val horizDist = hypot(horiz, vert)
                 if (horizDist > radius + 0.5) {
+                    // 描边：决定"头像在画面上是否有清晰边界"，因此必须进导出结果
                     val coverage = min(1.0, outer + 0.5 - dist)
                     if (coverage <= 0.0) continue
                     target.data[i] = lerp(target.data[i], border[0], coverage)
                     target.data[i + 1] = lerp(target.data[i + 1], border[1], coverage)
                     target.data[i + 2] = lerp(target.data[i + 2], border[2], coverage)
+                    target.data[i + 3] = 255
                     touched++
                     continue
                 }
