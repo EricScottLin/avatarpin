@@ -1,0 +1,207 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://avatarpin.app/contracts/avatarpin-project.schema.json",
+  "title": "AvatarPinProject",
+  "description": "AvatarPin 共享工程协议。所有几何量相对“已应用方向后的显示画布”归一化到 0…1。只保存编辑意图，不保存媒体字节、相册 URI、文件路径、GPS、姓名或人脸向量。",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["schemaVersion", "canvas", "source", "people", "stickers"],
+  "properties": {
+    "schemaVersion": { "const": 1 },
+    "canvas": { "$ref": "#/$defs/canvas" },
+    "source": { "$ref": "#/$defs/source" },
+    "people": {
+      "type": "array",
+      "maxItems": 64,
+      "items": { "$ref": "#/$defs/personSlot" }
+    },
+    "stickers": {
+      "type": "array",
+      "maxItems": 128,
+      "items": { "$ref": "#/$defs/sticker" }
+    },
+    "updatedAt": { "type": "string", "format": "date-time" }
+  },
+  "$defs": {
+    "unit": { "type": "number", "minimum": 0, "maximum": 1 },
+    "signedUnit": { "type": "number", "minimum": -1, "maximum": 1 },
+    "rotationDeg": { "type": "number", "minimum": -180, "maximum": 180 },
+    "hexColor": { "type": "string", "pattern": "^#[0-9A-Fa-f]{6}$" },
+    "localRef": {
+      "type": "string",
+      "maxLength": 128,
+      "pattern": "^(local-[A-Za-z0-9._-]+|uuid:[0-9a-fA-F-]{36}|asset:[0-9]{1,9})$",
+      "description": "应用沙盒内的不透明本地引用。禁止路径、URI scheme（file://、content://、ph://）或相册标识符。"
+    },
+    "canvas": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["orientation", "width", "height"],
+      "properties": {
+        "orientation": { "enum": ["up", "right", "down", "left"] },
+        "width": { "type": "integer", "minimum": 1, "maximum": 20000 },
+        "height": { "type": "integer", "minimum": 1, "maximum": 20000 }
+      }
+    },
+    "source": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["kind", "isMotionPhoto"],
+      "properties": {
+        "kind": { "enum": ["photo", "livePhoto", "motionPhoto"] },
+        "isMotionPhoto": { "type": "boolean" },
+        "durationMs": { "type": "integer", "minimum": 0, "maximum": 120000 },
+        "coverTimestampMs": { "type": "integer", "minimum": 0, "maximum": 120000 },
+        "hasAudio": { "type": "boolean" },
+        "formatFamily": {
+          "enum": ["appleLivePhoto", "standardMotionPhoto", "legacyMotionPhoto", "pairedFiles", "vendorUnknown", "stillImage"],
+          "description": "来源格式家族。标准 Motion Photo 1.0 为 standardMotionPhoto；小米传统 MicroVideo 为 legacyMotionPhoto；vivo 双文件为 pairedFiles。"
+        }
+      }
+    },
+    "faceRect": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["centerX", "centerY", "width", "height", "confidence"],
+      "properties": {
+        "centerX": { "$ref": "#/$defs/unit" },
+        "centerY": { "$ref": "#/$defs/unit" },
+        "width": { "type": "number", "minimum": 0.001, "maximum": 1 },
+        "height": { "type": "number", "minimum": 0.001, "maximum": 1 },
+        "rotationDeg": { "$ref": "#/$defs/rotationDeg" },
+        "confidence": { "type": "number", "minimum": 0, "maximum": 1 }
+      }
+    },
+    "placement": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["auto"],
+      "properties": {
+        "auto": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["scale", "offsetX", "offsetY"],
+          "properties": {
+            "scale": { "type": "number", "minimum": 0.5, "maximum": 3, "description": "头像直径 = 封面脸框宽度 × scale；默认 1.15" },
+            "offsetX": { "$ref": "#/$defs/signedUnit" },
+            "offsetY": { "$ref": "#/$defs/signedUnit" },
+            "lockedDiameter": { "oneOf": [{ "type": "null" }, { "type": "number", "minimum": 0.06, "maximum": 0.45 }] }
+          }
+        },
+        "manual": {
+          "oneOf": [
+            { "type": "null" },
+            {
+              "type": "object",
+              "additionalProperties": false,
+              "required": ["scale", "offsetX", "offsetY"],
+              "properties": {
+                "scale": { "type": "number", "minimum": 0.5, "maximum": 3 },
+                "offsetX": { "$ref": "#/$defs/signedUnit" },
+                "offsetY": { "$ref": "#/$defs/signedUnit" },
+                "rotationDeg": { "$ref": "#/$defs/rotationDeg" }
+              }
+            }
+          ]
+        }
+      }
+    },
+    "keyframe": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["timestampMs", "centerX", "centerY", "width", "height", "confidence", "source"],
+      "properties": {
+        "timestampMs": { "type": "integer", "minimum": 0, "maximum": 120000 },
+        "centerX": { "$ref": "#/$defs/unit" },
+        "centerY": { "$ref": "#/$defs/unit" },
+        "width": { "type": "number", "minimum": 0.001, "maximum": 1 },
+        "height": { "type": "number", "minimum": 0.001, "maximum": 1 },
+        "rotationDeg": { "$ref": "#/$defs/rotationDeg" },
+        "confidence": { "type": "number", "minimum": 0, "maximum": 1 },
+        "source": { "enum": ["automatic", "userCorrection"] }
+      }
+    },
+    "faceTrack": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["interpolation", "source", "anchorTimestampMs", "keyframes"],
+      "properties": {
+        "interpolation": { "enum": ["linear", "held"] },
+        "source": { "enum": ["automatic", "userCorrection"] },
+        "anchorTimestampMs": { "type": "integer", "minimum": 0, "maximum": 120000 },
+        "keyframes": {
+          "type": "array",
+          "minItems": 1,
+          "maxItems": 512,
+          "items": { "$ref": "#/$defs/keyframe" }
+        },
+        "uncertainRangesMs": {
+          "type": "array",
+          "maxItems": 128,
+          "items": {
+            "type": "array",
+            "prefixItems": [{ "type": "integer", "minimum": 0 }, { "type": "integer", "minimum": 0 }],
+            "minItems": 2,
+            "maxItems": 2,
+            "description": "闭区间 [startMs, endMs]"
+          }
+        }
+      }
+    },
+    "personSlot": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["id", "displayOrder", "coverFace", "avatarRef", "placement", "status"],
+      "properties": {
+        "id": {
+          "type": "string",
+          "description": "uuid 或 uuid:<36 位> 形式",
+          "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12}|uuid:[0-9a-fA-F-]{36})$"
+        },
+        "displayOrder": { "type": "integer", "minimum": 0, "maximum": 64 },
+        "coverFace": { "$ref": "#/$defs/faceRect" },
+        "avatarRef": {
+          "oneOf": [{ "type": "null" }, { "$ref": "#/$defs/localRef" }]
+        },
+        "placement": { "$ref": "#/$defs/placement" },
+        "track": {
+          "oneOf": [{ "type": "null" }, { "$ref": "#/$defs/faceTrack" }]
+        },
+        "status": { "enum": ["unassigned", "ready", "needsReview", "trackingUncertain"] },
+        "style": { "$ref": "#/$defs/style" }
+      }
+    },
+    "style": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "shape": { "enum": ["circle", "original"] },
+        "borderWidth": { "type": "number", "minimum": 0, "maximum": 0.05, "description": "相对画布宽度" },
+        "borderColor": { "$ref": "#/$defs/hexColor" }
+      }
+    },
+    "sticker": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["id", "avatarRef", "centerX", "centerY", "diameterByCanvasWidth", "rotationDeg", "zIndex"],
+      "properties": {
+        "id": { "type": "string", "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12}|uuid:[0-9a-fA-F-]{36})$" },
+        "avatarRef": { "$ref": "#/$defs/localRef" },
+        "centerX": { "$ref": "#/$defs/unit" },
+        "centerY": { "$ref": "#/$defs/unit" },
+        "diameterByCanvasWidth": { "type": "number", "minimum": 0.06, "maximum": 0.45 },
+        "rotationDeg": { "$ref": "#/$defs/rotationDeg" },
+        "zIndex": { "type": "integer", "minimum": -1024, "maximum": 1024 },
+        "style": { "$ref": "#/$defs/style" },
+        "pinnedToPersonId": {
+          "oneOf": [{ "type": "null" }, { "type": "string", "maxLength": 64 }],
+          "description": "非空表示该贴纸由人物槽位生成并跟随人脸；手工贴纸为 null（动态照片中固定在画面坐标）。"
+        }
+      }
+    }
+  },
+  "x-forbiddenKeys": [
+    "path", "filePath", "uri", "url", "assetIdentifier", "localIdentifier", "phAssetId", "gps", "latitude", "longitude", "location",
+    "name", "personName", "faceVector", "embedding", "faceEmbedding", "descriptor", "cloudId", "email", "phone"
+  ]
+}

@@ -1,0 +1,170 @@
+{
+  "$comment": [
+    "导出能力矩阵：两端 UI 的『导出设置』只允许展示这里声明的能力，且 status 必须来自真机验收证据。",
+    "status 取值：",
+    "  verified   —— 已在 docs/reports/ 的真机报告中记录通过的机型/系统/相册版本；",
+    "  codeReady  —— 代码与自动化测试完成，等待真机验收；UI 显示为『可导出（待设备验证）』；",
+    "  experimental —— 仅探测与安全降级，不宣称原生支持；",
+    "  blocked    —— 明确不支持，UI 必须隐藏或显示为不可用，不允许静默降级。",
+    "任何 status 变更必须同时更新 evidence 字段与 docs/reports/ 中的记录。"
+  ],
+  "schemaVersion": 1,
+  "updatedAt": "2026-11-21",
+  "platforms": {
+    "ios": {
+      "displayName": "iOS",
+      "minOSVersion": "17.0",
+      "inputFormats": [
+        {
+          "id": "apple-live-photo",
+          "displayName": "iPhone 实况照片",
+          "family": "appleLivePhoto",
+          "probe": "PhotoKit 资源 mediaSubtypes 含 .photoLive",
+          "status": "codeReady",
+          "evidence": "docs/reports/IOS_DEVICE_REPORT.md（待填）"
+        },
+        {
+          "id": "apple-still",
+          "displayName": "普通照片（JPEG/HEIC）",
+          "family": "stillImage",
+          "probe": "任意 PHAsset .image",
+          "status": "codeReady",
+          "evidence": "自动化：ios/AvatarPinTests"
+        }
+      ],
+      "outputFormats": [
+        {
+          "id": "apple-live-photo-new-asset",
+          "displayName": "保存为新的实况照片",
+          "resultKind": "livePhoto",
+          "requires": ["input:apple-live-photo"],
+          "userCopy": "另存为新的实况照片，保留原件与声音",
+          "status": "codeReady",
+          "evidence": "需真机：复制资源 → frameProcessor/saveLivePhoto → 相册识别 .photoLive"
+        },
+        {
+          "id": "apple-still-new-asset",
+          "displayName": "保存为新的照片",
+          "resultKind": "photo",
+          "requires": ["input:apple-still"],
+          "userCopy": "另存为新的照片，保留原件",
+          "status": "codeReady",
+          "evidence": "自动化：ios/AvatarPinTests"
+        }
+      ],
+      "unsupported": [
+        { "capability": "HDR/10-bit/Dolby Vision 无损保留", "status": "blocked", "userCopy": "此素材为 HDR，当前版本会转为 SDR" },
+        { "capability": "Apple 格式跨端互转（Android 生成 Apple Live Photo）", "status": "blocked", "userCopy": "不在 MVP 范围" }
+      ]
+    },
+    "android": {
+      "displayName": "Android",
+      "minSDK": 26,
+      "inputFormats": [
+        {
+          "id": "standard-motion-photo-1.0",
+          "displayName": "标准动态照片（Motion Photo 1.0）",
+          "family": "standardMotionPhoto",
+          "probe": "XMP Container Directory + Camera:MotionPhoto=1；视频轨道在尾部 JPEG 之后",
+          "status": "codeReady",
+          "evidence": "自动化：android/app/src/test/.../MotionPhotoProbeTest; 真机：docs/reports/ANDROID_DEVICE_REPORT.md（待填）"
+        },
+        {
+          "id": "legacy-motion-photo-microvideo",
+          "displayName": "传统动态照片（XMP MicroVideo）",
+          "family": "legacyMotionPhoto",
+          "probe": "XMP GCamera:MicroVideo=1",
+          "status": "codeReady",
+          "evidence": "自动化：MotionPhotoProbeTest"
+        },
+        {
+          "id": "vendor-paired-files",
+          "displayName": "厂商双文件（JPG + MP4）",
+          "family": "pairedFiles",
+          "probe": "同目录音视频配对（vivo 等）；由用户显式选择两份文件",
+          "status": "experimental",
+          "evidence": "仅探测；导出走配对文件兜底"
+        },
+        {
+          "id": "android-still",
+          "displayName": "普通照片（JPEG/HEIC/PNG）",
+          "family": "stillImage",
+          "probe": "MIME image/*",
+          "status": "codeReady",
+          "evidence": "自动化：PhotoComposerTest"
+        }
+      ],
+      "outputFormats": [
+        {
+          "id": "standard-motion-photo-1.0-out",
+          "displayName": "标准动态照片（推荐）",
+          "resultKind": "motionPhoto",
+          "requires": ["input:standard-motion-photo-1.0", "input:legacy-motion-photo-microvideo", "input:vendor-paired-files"],
+          "userCopy": "导出为 Google 标准动态照片（当前选中的动态照片）",
+          "status": "codeReady",
+          "evidence": "自动化：MotionPhotoPackagerTest；真机：Pixel/Google Photos 待跑"
+        },
+        {
+          "id": "paired-files-out",
+          "displayName": "照片 + 视频（兜底）",
+          "resultKind": "pairedFiles",
+          "requires": ["input:standard-motion-photo-1.0", "input:legacy-motion-photo-microvideo", "input:vendor-paired-files"],
+          "userCopy": "输出一张照片和一个视频文件（兼容性最强）",
+          "status": "codeReady",
+          "evidence": "自动化：MotionPhotoPackagerTest"
+        },
+        {
+          "id": "android-still-out",
+          "displayName": "保存为新的照片",
+          "resultKind": "photo",
+          "requires": ["input:android-still"],
+          "userCopy": "另存为新的照片，保留原件",
+          "status": "codeReady",
+          "evidence": "自动化：PhotoComposerTest"
+        },
+        {
+          "id": "xiaomi-native-out",
+          "displayName": "适配小米原生格式",
+          "resultKind": "motionPhoto",
+          "requires": ["input:standard-motion-photo-1.0"],
+          "userCopy": "小米原生动态照片（需指定 HyperOS 版本实机回归通过）",
+          "status": "blocked",
+          "evidence": "未做真机回归，禁止开放"
+        },
+        {
+          "id": "vivo-native-out",
+          "displayName": "适配 vivo 原生格式",
+          "resultKind": "pairedFiles",
+          "requires": ["input:vendor-paired-files"],
+          "userCopy": "vivo 原生动态照片（需指定 OriginOS 版本实机回归通过）",
+          "status": "blocked",
+          "evidence": "未做真机回归，禁止开放"
+        }
+      ],
+      "unsupported": [
+        { "capability": "HEIC/AVIF 容器内动态照片与 mpvd box", "status": "blocked", "userCopy": "当前仅支持 JPEG 主图，请导出为标准 JPEG 动态照片" },
+        { "capability": "Ultra HDR gain map / 10-bit / Dolby Vision", "status": "blocked", "userCopy": "此素材为 HDR，当前版本会转为 SDR" }
+      ]
+    },
+    "web": {
+      "displayName": "Web 演示",
+      "inputFormats": [
+        { "id": "still-photo", "displayName": "任意图片", "family": "stillImage", "status": "codeReady", "evidence": "web/tests" }
+      ],
+      "outputFormats": [
+        { "id": "png-out", "displayName": "导出 PNG + 工程 JSON", "resultKind": "photo", "status": "codeReady", "evidence": "web/tests" }
+      ],
+      "unsupported": [
+        { "capability": "动态照片导出", "status": "blocked", "userCopy": "Web 演示只做静态照片，用于验证几何与合成" }
+      ]
+    }
+  },
+  "degradeRules": [
+    { "trigger": "input HDR / 10-bit / Dolby Vision", "action": "explicitNotice", "notice": "此素材为 HDR，当前版本会转为 SDR" },
+    { "trigger": "audio codec not directly copyable", "action": "explicitNotice", "notice": "音频将重新编码" },
+    { "trigger": "vendor native packaging not verified on this device", "action": "fallbackFormat", "fallback": "standard-motion-photo-1.0-out", "notice": "将导出为标准动态照片" },
+    { "trigger": "library rejects standard motion photo", "action": "fallbackFormat", "fallback": "paired-files-out", "notice": "图库未识别，将输出为照片 + 视频两个文件" },
+    { "trigger": "face track low confidence", "action": "userPrompt", "notice": "跟踪不确定：请检查或添加关键帧修正" },
+    { "trigger": "insufficient free disk space", "action": "block", "notice": "临时空间不足，无法开始导出" }
+  ]
+}

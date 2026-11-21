@@ -1,0 +1,45 @@
+{
+  "schemaVersion": 1,
+  "canvas": { "orientation": "up", "width": 1920, "height": 1440 },
+  "source": {
+    "kind": "motionPhoto",
+    "isMotionPhoto": true,
+    "formatFamily": "standardMotionPhoto",
+    "durationMs": 3000,
+    "coverTimestampMs": 480,
+    "hasAudio": true
+  },
+  "people": [
+    {
+      "id": "11111111-2222-4333-8444-555555555555",
+      "displayOrder": 0,
+      "coverFace": { "centerX": 0.35, "centerY": 0.42, "width": 0.12, "height": 0.16, "confidence": 0.96 },
+      "avatarRef": "local-avatar-aaaa",
+      "placement": { "auto": { "scale": 1.15, "offsetX": 0, "offsetY": 0 }, "manual": null },
+      "track": {
+        "interpolation": "linear",
+        "source": "automatic",
+        "anchorTimestampMs": 480,
+        "keyframes": [
+          { "timestampMs": 0, "centerX": 0.33, "centerY": 0.42, "width": 0.118, "height": 0.158, "confidence": 0.95, "source": "automatic" },
+          { "timestampMs": 480, "centerX": 0.35, "centerY": 0.42, "width": 0.12, "height": 0.16, "confidence": 0.96, "source": "automatic" },
+          { "timestampMs": 1500, "centerX": 0.40, "centerY": 0.43, "width": 0.125, "height": 0.166, "confidence": 0.90, "source": "automatic" },
+          { "timestampMs": 1800, "centerX": 0.44, "centerY": 0.44, "width": 0.13, "height": 0.17, "confidence": 0.30, "source": "userCorrection" },
+          { "timestampMs": 3000, "centerX": 0.47, "centerY": 0.45, "width": 0.132, "height": 0.172, "confidence": 0.88, "source": "automatic" }
+        ],
+        "uncertainRangesMs": [[1500, 1800]]
+      },
+      "status": "trackingUncertain"
+    },
+    {
+      "id": "66666666-7777-4888-8999-aaaaaaaaaaaa",
+      "displayOrder": 1,
+      "coverFace": { "centerX": 0.68, "centerY": 0.40, "width": 0.11, "height": 0.15, "confidence": 0.94 },
+      "avatarRef": null,
+      "placement": { "auto": { "scale": 1.15, "offsetX": 0, "offsetY": 0 }, "manual": null },
+      "track": null,
+      "status": "unassigned"
+    }
+  ],
+  "stickers": []
+}

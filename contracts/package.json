@@ -1,0 +1,12 @@
+{
+  "name": "@avatarpin/contracts",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "description": "AvatarPin 共享工程协议、导出能力矩阵与零依赖校验器",
+  "scripts": {
+    "test": "node --test tests/*.test.mjs",
+    "validate": "node validate.mjs examples/still-photo.AvatarPinProject.json examples/motion-photo.AvatarPinProject.json"
+  },
+  "engines": { "node": ">=22" }
+}

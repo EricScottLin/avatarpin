@@ -1,0 +1,52 @@
+{
+  "schemaVersion": 1,
+  "canvas": { "orientation": "up", "width": 4032, "height": 3024 },
+  "source": { "kind": "photo", "isMotionPhoto": false, "formatFamily": "stillImage", "hasAudio": false },
+  "people": [
+    {
+      "id": "5c1f2f1e-0d3a-4f5c-9d6e-2a7b3c4d5e6f",
+      "displayOrder": 0,
+      "coverFace": { "centerX": 0.268, "centerY": 0.41, "width": 0.094, "height": 0.126, "rotationDeg": -2.5, "confidence": 0.97 },
+      "avatarRef": "local-avatar-7f3a",
+      "placement": {
+        "auto": { "scale": 1.15, "offsetX": 0, "offsetY": 0, "lockedDiameter": null },
+        "manual": { "scale": 1.32, "offsetX": 0.014, "offsetY": -0.006, "rotationDeg": 4 }
+      },
+      "track": null,
+      "status": "ready",
+      "style": { "shape": "circle", "borderWidth": 0.004, "borderColor": "#FFFFFF" }
+    },
+    {
+      "id": "9b2e7a44-3c5d-4e8f-a1b2-6c7d8e9f0a1b",
+      "displayOrder": 1,
+      "coverFace": { "centerX": 0.522, "centerY": 0.398, "width": 0.088, "height": 0.118, "confidence": 0.95 },
+      "avatarRef": null,
+      "placement": { "auto": { "scale": 1.15, "offsetX": 0, "offsetY": 0 }, "manual": null },
+      "track": null,
+      "status": "unassigned"
+    },
+    {
+      "id": "0d7c6b55-8e21-4f3a-b7c4-1e2f3a4b5c6d",
+      "displayOrder": 2,
+      "coverFace": { "centerX": 0.761, "centerY": 0.423, "width": 0.091, "height": 0.122, "confidence": 0.93 },
+      "avatarRef": "local-avatar-2b19",
+      "placement": { "auto": { "scale": 1.15, "offsetX": 0, "offsetY": 0 }, "manual": null },
+      "track": null,
+      "status": "ready"
+    }
+  ],
+  "stickers": [
+    {
+      "id": "a1b2c3d4-e5f6-4a7b-8c9d-0e1f2a3b4c5d",
+      "avatarRef": "local-avatar-9z8y",
+      "centerX": 0.86,
+      "centerY": 0.12,
+      "diameterByCanvasWidth": 0.14,
+      "rotationDeg": -12,
+      "zIndex": 1,
+      "style": { "shape": "circle", "borderWidth": 0.004, "borderColor": "#FFFFFF" },
+      "pinnedToPersonId": null
+    }
+  ],
+  "updatedAt": "2026-11-21T08:00:00Z"
+}
