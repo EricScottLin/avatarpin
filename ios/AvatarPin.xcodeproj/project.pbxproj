@@ -7,38 +7,36 @@
 	objects = {
 
 /* Begin PBXBuildFile section */
-		A1B100000000000000000000B1 /* AvatarPinProjectTests.xctest in Copy Files */ = {isa = PBXBuildFile; };
 /* End PBXBuildFile section */
 
 /* Begin PBXContainerItemProxy section */
-		A1B1000000000000000000000C /* PBXContainerItemProxy */ = {
+		CA03A73685C169EFB4188374 /* PBXContainerItemProxy */ = {
 			isa = PBXContainerItemProxy;
-			containerPortal = A1B1000000000000000000000A /* Project object */;
+			containerPortal = 9DA131AE69BADE11179E976E /* Project object */;
 			proxyType = 1;
-			remoteGlobalIDString = A1B1000000000000000000000E;
+			remoteGlobalIDString = 4590620906B45188B058CF7C;
 			remoteInfo = AvatarPin;
 		};
 /* End PBXContainerItemProxy section */
 
 /* Begin PBXFileReference section */
-		A1B1000000000000000000001F /* AvatarPin.app */ = {isa = PBXFileReference; explicitFileType = wrapper.application; includeInIndex = 0; path = AvatarPin.app; sourceTree = BUILT_PRODUCTS_DIR; };
-		A1B1000000000000000000002F /* AvatarPinTests.xctest */ = {isa = PBXFileReference; explicitFileType = wrapper.cfbundle; includeInIndex = 0; path = AvatarPinTests.xctest; sourceTree = BUILT_PRODUCTS_DIR; };
-		A1B1000000000000000000003F /* contracts */ = {isa = PBXFileReference; lastKnownFileType = folder; path = ../contracts; sourceTree = SOURCE_ROOT; };
-		A1B1000000000000000000004F /* still-photo.AvatarPinProject.json */ = {isa = PBXFileReference; lastKnownFileType = text.json; path = "still-photo.AvatarPinProject.json"; sourceTree = "<group>"; };
-		A1B1000000000000000000005F /* motion-photo.AvatarPinProject.json */ = {isa = PBXFileReference; lastKnownFileType = text.json; path = "motion-photo.AvatarPinProject.json"; sourceTree = "<group>"; };
-		A1B1000000000000000000006F /* README.md */ = {isa = PBXFileReference; lastKnownFileType = net.daringfireball.markdown; path = README.md; sourceTree = "<group>"; };
+		086F290ED3C5394E433BA789 /* AvatarPin.app */ = {isa = PBXFileReference; explicitFileType = wrapper.application; includeInIndex = 0; path = AvatarPin.app; sourceTree = BUILT_PRODUCTS_DIR; };
+		BB65013764C1BD28DC7F5672 /* AvatarPinTests.xctest */ = {isa = PBXFileReference; explicitFileType = wrapper.cfbundle; includeInIndex = 0; path = AvatarPinTests.xctest; sourceTree = BUILT_PRODUCTS_DIR; };
+		D0C6895DE3905DE13DAB72F6 /* still-photo.AvatarPinProject.json */ = {isa = PBXFileReference; lastKnownFileType = text.json; path = "still-photo.AvatarPinProject.json"; sourceTree = "<group>"; };
+		691DDFE581E943C8395377D0 /* motion-photo.AvatarPinProject.json */ = {isa = PBXFileReference; lastKnownFileType = text.json; path = "motion-photo.AvatarPinProject.json"; sourceTree = "<group>"; };
+		7033BDBFA9590C61DEAD4461 /* README.md */ = {isa = PBXFileReference; lastKnownFileType = net.daringfireball.markdown; path = README.md; sourceTree = "<group>"; };
 /* End PBXFileReference section */
 
 /* Begin PBXFileSystemSynchronizedRootGroup section */
-		A1B1000000000000000000007E /* AvatarPin */ = {
+		5CB63CC747C03DAA3AA6DD33 /* AvatarPin */ = {
 			isa = PBXFileSystemSynchronizedRootGroup;
 			exceptions = (
-				A1B1000000000000000000008E /* PBXFileSystemSynchronizedBuildFileExceptionSet */,
+				8F02E6BD0C8710FCFACAC663 /* PBXFileSystemSynchronizedBuildFileExceptionSet */,
 			);
 			path = AvatarPin;
 			sourceTree = "<group>";
 		};
-		A1B1000000000000000000009E /* AvatarPinTests */ = {
+		F2AF0E258AEF31D95EF1D43B /* AvatarPinTests */ = {
 			isa = PBXFileSystemSynchronizedRootGroup;
 			path = AvatarPinTests;
 			sourceTree = "<group>";
@@ -46,24 +44,24 @@
 /* End PBXFileSystemSynchronizedRootGroup section */
 
 /* Begin PBXFileSystemSynchronizedBuildFileExceptionSet section */
-		A1B1000000000000000000008E /* PBXFileSystemSynchronizedBuildFileExceptionSet */ = {
+		8F02E6BD0C8710FCFACAC663 /* PBXFileSystemSynchronizedBuildFileExceptionSet */ = {
 			isa = PBXFileSystemSynchronizedBuildFileExceptionSet;
 			membershipExceptions = (
 				Info.plist,
 			);
-			target = A1B1000000000000000000000E /* AvatarPin */;
+			target = 4590620906B45188B058CF7C /* AvatarPin */;
 		};
 /* End PBXFileSystemSynchronizedBuildFileExceptionSet section */
 
 /* Begin PBXFrameworksBuildPhase section */
-		A1B100000000000000000000AE /* Frameworks */ = {
+		ADE4CAFB6A7FE1F74CBDB0FF /* Frameworks */ = {
 			isa = PBXFrameworksBuildPhase;
 			buildActionMask = 2147483647;
 			files = (
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
-		A1B100000000000000000000BE /* Frameworks */ = {
+		D8815529213A21EC461474D8 /* Frameworks */ = {
 			isa = PBXFrameworksBuildPhase;
 			buildActionMask = 2147483647;
 			files = (
@@ -73,32 +71,32 @@
 /* End PBXFrameworksBuildPhase section */
 
 /* Begin PBXGroup section */
-		A1B1000000000000000000001D = {
+		C8FD9A554B8668608B90AA19 = {
 			isa = PBXGroup;
 			children = (
-				A1B1000000000000000000007E /* AvatarPin */,
-				A1B1000000000000000000009E /* AvatarPinTests */,
-				A1B1000000000000000000002D /* Test Resources */,
-				A1B1000000000000000000003D /* Products */,
-				A1B1000000000000000000006F /* README.md */,
+				5CB63CC747C03DAA3AA6DD33 /* AvatarPin */,
+				F2AF0E258AEF31D95EF1D43B /* AvatarPinTests */,
+				3DEEAEF99683BFEFF03CE1BD /* Test Resources */,
+				ECA6A6CA93816D0B4497AC22 /* Products */,
+				7033BDBFA9590C61DEAD4461 /* README.md */,
 			);
 			sourceTree = "<group>";
 		};
-		A1B1000000000000000000002D /* Test Resources */ = {
+		3DEEAEF99683BFEFF03CE1BD /* Test Resources */ = {
 			isa = PBXGroup;
 			children = (
-				A1B1000000000000000000004F /* still-photo.AvatarPinProject.json */,
-				A1B1000000000000000000005F /* motion-photo.AvatarPinProject.json */,
+				D0C6895DE3905DE13DAB72F6 /* still-photo.AvatarPinProject.json */,
+				691DDFE581E943C8395377D0 /* motion-photo.AvatarPinProject.json */,
 			);
 			name = "Test Resources";
 			path = "../contracts/examples";
 			sourceTree = SOURCE_ROOT;
 		};
-		A1B1000000000000000000003D /* Products */ = {
+		ECA6A6CA93816D0B4497AC22 /* Products */ = {
 			isa = PBXGroup;
 			children = (
-				A1B1000000000000000000001F /* AvatarPin.app */,
-				A1B1000000000000000000002F /* AvatarPinTests.xctest */,
+				086F290ED3C5394E433BA789 /* AvatarPin.app */,
+				BB65013764C1BD28DC7F5672 /* AvatarPinTests.xctest */,
 			);
 			name = Products;
 			sourceTree = "<group>";
@@ -106,71 +104,71 @@
 /* End PBXGroup section */
 
 /* Begin PBXNativeTarget section */
-		A1B1000000000000000000000E /* AvatarPin */ = {
+		4590620906B45188B058CF7C /* AvatarPin */ = {
 			isa = PBXNativeTarget;
-			buildConfigurationList = A1B100000000000000000000C1 /* Build configuration list for PBXNativeTarget "AvatarPin" */;
+			buildConfigurationList = 870FA9ABEC4DEB6AD9BA2003 /* Build configuration list for PBXNativeTarget "AvatarPin" */;
 			buildPhases = (
-				A1B100000000000000000000CE /* Sources */,
-				A1B100000000000000000000AE /* Frameworks */,
-				A1B100000000000000000000EE /* Resources */,
+				98609B91AE651D043C5DDF49 /* Sources */,
+				ADE4CAFB6A7FE1F74CBDB0FF /* Frameworks */,
+				E34930E639718F637E40B96D /* Resources */,
 			);
 			buildRules = (
 			);
 			dependencies = (
 			);
 			fileSystemSynchronizedGroups = (
-				A1B1000000000000000000007E /* AvatarPin */,
+				5CB63CC747C03DAA3AA6DD33 /* AvatarPin */,
 			);
 			name = AvatarPin;
 			packageProductDependencies = (
 			);
 			productName = AvatarPin;
-			productReference = A1B1000000000000000000001F /* AvatarPin.app */;
+			productReference = 086F290ED3C5394E433BA789 /* AvatarPin.app */;
 			productType = "com.apple.product-type.application";
 		};
-		A1B1000000000000000000001E /* AvatarPinTests */ = {
+		9F9FF29A894F1456E0AABD33 /* AvatarPinTests */ = {
 			isa = PBXNativeTarget;
-			buildConfigurationList = A1B100000000000000000000C2 /* Build configuration list for PBXNativeTarget "AvatarPinTests" */;
+			buildConfigurationList = 2B9AE5F7DAC352CF5EBD3EA3 /* Build configuration list for PBXNativeTarget "AvatarPinTests" */;
 			buildPhases = (
-				A1B100000000000000000000DE /* Sources */,
-				A1B100000000000000000000BE /* Frameworks */,
-				A1B100000000000000000000FE /* Resources */,
+				E7DDE90CB52EA46E61FC0C9F /* Sources */,
+				D8815529213A21EC461474D8 /* Frameworks */,
+				9F4635005E40F0F960EE1F8B /* Resources */,
 			);
 			buildRules = (
 			);
 			dependencies = (
-				A1B1000000000000000000000D /* PBXTargetDependency */,
+				268345B77E7CD53EFD113E9A /* PBXTargetDependency */,
 			);
 			fileSystemSynchronizedGroups = (
-				A1B1000000000000000000009E /* AvatarPinTests */,
+				F2AF0E258AEF31D95EF1D43B /* AvatarPinTests */,
 			);
 			name = AvatarPinTests;
 			packageProductDependencies = (
 			);
 			productName = AvatarPinTests;
-			productReference = A1B1000000000000000000002F /* AvatarPinTests.xctest */;
+			productReference = BB65013764C1BD28DC7F5672 /* AvatarPinTests.xctest */;
 			productType = "com.apple.product-type.bundle.unit-test";
 		};
 /* End PBXNativeTarget section */
 
 /* Begin PBXProject section */
-		A1B1000000000000000000000A /* Project object */ = {
+		9DA131AE69BADE11179E976E /* Project object */ = {
 			isa = PBXProject;
 			attributes = {
 				BuildIndependentTargetsInParallel = 1;
 				LastSwiftUpdateCheck = 1600;
 				LastUpgradeCheck = 1600;
 				TargetAttributes = {
-					A1B1000000000000000000000E = {
+					4590620906B45188B058CF7C = {
 						CreatedOnToolsVersion = 16.0;
 					};
-					A1B1000000000000000000001E = {
+					9F9FF29A894F1456E0AABD33 = {
 						CreatedOnToolsVersion = 16.0;
-						TestTargetID = A1B1000000000000000000000E;
+						TestTargetID = 4590620906B45188B058CF7C;
 					};
 				};
 			};
-			buildConfigurationList = A1B100000000000000000000C0 /* Build configuration list for PBXProject "AvatarPin" */;
+			buildConfigurationList = 063DDD8FDDF76E4D454E11AC /* Build configuration list for PBXProject "AvatarPin" */;
 			developmentRegion = "zh-Hans";
 			hasScannedForEncodings = 0;
 			knownRegions = (
@@ -178,46 +176,45 @@
 				en,
 				Base,
 			);
-			mainGroup = A1B1000000000000000000001D;
+			mainGroup = C8FD9A554B8668608B90AA19;
 			minimizedProjectReferenceProxies = 1;
 			preferredProjectObjectVersion = 77;
-			productRefGroup = A1B1000000000000000000003D /* Products */;
+			productRefGroup = ECA6A6CA93816D0B4497AC22 /* Products */;
 			projectDirPath = "";
 			projectRoot = "";
 			targets = (
-				A1B1000000000000000000000E /* AvatarPin */,
-				A1B1000000000000000000001E /* AvatarPinTests */,
+				4590620906B45188B058CF7C /* AvatarPin */,
+				9F9FF29A894F1456E0AABD33 /* AvatarPinTests */,
 			);
 		};
 /* End PBXProject section */
 
 /* Begin PBXResourcesBuildPhase section */
-		A1B100000000000000000000EE /* Resources */ = {
+		E34930E639718F637E40B96D /* Resources */ = {
 			isa = PBXResourcesBuildPhase;
 			buildActionMask = 2147483647;
 			files = (
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
-		A1B100000000000000000000FE /* Resources */ = {
+		9F4635005E40F0F960EE1F8B /* Resources */ = {
 			isa = PBXResourcesBuildPhase;
 			buildActionMask = 2147483647;
 			files = (
-				A1B1000000000000000000000B /* AvatarPinProjectTests.xctest in Copy Files */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
 /* End PBXResourcesBuildPhase section */
 
 /* Begin PBXSourcesBuildPhase section */
-		A1B100000000000000000000CE /* Sources */ = {
+		98609B91AE651D043C5DDF49 /* Sources */ = {
 			isa = PBXSourcesBuildPhase;
 			buildActionMask = 2147483647;
 			files = (
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
-		A1B100000000000000000000DE /* Sources */ = {
+		E7DDE90CB52EA46E61FC0C9F /* Sources */ = {
 			isa = PBXSourcesBuildPhase;
 			buildActionMask = 2147483647;
 			files = (
@@ -227,15 +224,15 @@
 /* End PBXSourcesBuildPhase section */
 
 /* Begin PBXTargetDependency section */
-		A1B1000000000000000000000D /* PBXTargetDependency */ = {
+		268345B77E7CD53EFD113E9A /* PBXTargetDependency */ = {
 			isa = PBXTargetDependency;
-			target = A1B1000000000000000000000E /* AvatarPin */;
-			targetProxy = A1B1000000000000000000000C /* PBXContainerItemProxy */;
+			target = 4590620906B45188B058CF7C /* AvatarPin */;
+			targetProxy = CA03A73685C169EFB4188374 /* PBXContainerItemProxy */;
 		};
 /* End PBXTargetDependency section */
 
 /* Begin XCBuildConfiguration section */
-		A1B1000000000000000000010C /* Debug */ = {
+		E3907C4A805DBCFD484CDE53 /* Debug */ = {
 			isa = XCBuildConfiguration;
 			buildSettings = {
 				ALWAYS_SEARCH_USER_PATHS = NO;
@@ -299,7 +296,7 @@
 			};
 			name = Debug;
 		};
-		A1B1000000000000000000020C /* Release */ = {
+		E20FDCF39968C2DFFB842866 /* Release */ = {
 			isa = XCBuildConfiguration;
 			buildSettings = {
 				ALWAYS_SEARCH_USER_PATHS = NO;
@@ -356,7 +353,7 @@
 			};
 			name = Release;
 		};
-		A1B1000000000000000000030C /* Debug */ = {
+		1096348903DB1D67832C5F3D /* Debug */ = {
 			isa = XCBuildConfiguration;
 			buildSettings = {
 				ASSETCATALOG_COMPILER_APPICON_NAME = AppIcon;
@@ -381,7 +378,7 @@
 			};
 			name = Debug;
 		};
-		A1B1000000000000000000040C /* Release */ = {
+		FDF645BE534A24DB1034D53B /* Release */ = {
 			isa = XCBuildConfiguration;
 			buildSettings = {
 				ASSETCATALOG_COMPILER_APPICON_NAME = AppIcon;
@@ -406,7 +403,7 @@
 			};
 			name = Release;
 		};
-		A1B1000000000000000000050C /* Debug */ = {
+		44F341A6A53F4FB15773D6BA /* Debug */ = {
 			isa = XCBuildConfiguration;
 			buildSettings = {
 				BUNDLE_LOADER = "$(TEST_HOST)";
@@ -422,7 +419,7 @@
 			};
 			name = Debug;
 		};
-		A1B1000000000000000000060C /* Release */ = {
+		4DAFCA19401AF187EB83E906 /* Release */ = {
 			isa = XCBuildConfiguration;
 			buildSettings = {
 				BUNDLE_LOADER = "$(TEST_HOST)";
@@ -441,34 +438,34 @@
 /* End XCBuildConfiguration section */
 
 /* Begin XCConfigurationList section */
-		A1B100000000000000000000C0 /* Build configuration list for PBXProject "AvatarPin" */ = {
+		063DDD8FDDF76E4D454E11AC /* Build configuration list for PBXProject "AvatarPin" */ = {
 			isa = XCConfigurationList;
 			buildConfigurations = (
-				A1B1000000000000000000010C /* Debug */,
-				A1B1000000000000000000020C /* Release */,
+				E3907C4A805DBCFD484CDE53 /* Debug */,
+				E20FDCF39968C2DFFB842866 /* Release */,
 			);
 			defaultConfigurationIsVisible = 0;
 			defaultConfigurationName = Release;
 		};
-		A1B100000000000000000000C1 /* Build configuration list for PBXNativeTarget "AvatarPin" */ = {
+		870FA9ABEC4DEB6AD9BA2003 /* Build configuration list for PBXNativeTarget "AvatarPin" */ = {
 			isa = XCConfigurationList;
 			buildConfigurations = (
-				A1B1000000000000000000030C /* Debug */,
-				A1B1000000000000000000040C /* Release */,
+				1096348903DB1D67832C5F3D /* Debug */,
+				FDF645BE534A24DB1034D53B /* Release */,
 			);
 			defaultConfigurationIsVisible = 0;
 			defaultConfigurationName = Release;
 		};
-		A1B100000000000000000000C2 /* Build configuration list for PBXNativeTarget "AvatarPinTests" */ = {
+		2B9AE5F7DAC352CF5EBD3EA3 /* Build configuration list for PBXNativeTarget "AvatarPinTests" */ = {
 			isa = XCConfigurationList;
 			buildConfigurations = (
-				A1B1000000000000000000050C /* Debug */,
-				A1B1000000000000000000060C /* Release */,
+				44F341A6A53F4FB15773D6BA /* Debug */,
+				4DAFCA19401AF187EB83E906 /* Release */,
 			);
 			defaultConfigurationIsVisible = 0;
 			defaultConfigurationName = Release;
 		};
 /* End XCConfigurationList section */
 	};
-	rootObject = A1B1000000000000000000000A /* Project object */;
+	rootObject = 9DA131AE69BADE11179E976E /* Project object */;
 }

@@ -132,6 +132,48 @@ class AvatarPinProjectJsonTest {
     }
 
     @Test
+    fun `unknown fields are rejected instead of silently dropped`() {
+        // schema 是 additionalProperties:false：未知字段要么是协议 bug，要么是旧版残留。
+        // 静默忽略会让"贴纸丢了""手动位置没保存"这类问题无声发生，所以必须报错。
+        val json = example("still-photo.AvatarPinProject.json").put("sneakyField", 1)
+        try {
+            AvatarPinProject.fromJson(json)
+            fail("unknown top-level field must not be accepted")
+        } catch (expected: IllegalArgumentException) {
+            assertTrue("错误信息要指出字段名：${expected.message}", expected.message!!.contains("sneakyField"))
+        }
+    }
+
+    @Test
+    fun `project files carrying biometric or location data are rejected on read`() {
+        // 写端不会产生这些键；但第三方/旧版工程文件可能带着，读端必须拒绝，
+        // 否则人脸特征模板会顺理成章地落进 App 的沙盒文件里。
+        val base = example("still-photo.AvatarPinProject.json")
+        for (leak in listOf("faceVector", "facePrint", "biometricTemplate", "latitude", "gpsLatitude", "phAssetId", "localPath")) {
+            val people = base.getJSONArray("people")
+            val first = people.getJSONObject(0)
+            val patched = JSONObject(first.toString()).put(leak, "leaked")
+            val withLeak = JSONObject(base.toString())
+            withLeak.put("people", org.json.JSONArray().put(patched))
+            try {
+                AvatarPinProject.fromJson(withLeak)
+                fail("read must reject forbidden field '$leak'")
+            } catch (expected: IllegalArgumentException) {
+                assertTrue("错误信息要说明原因：${expected.message}", expected.message!!.contains("forbidden"))
+            }
+        }
+    }
+
+    @Test
+    fun `forbidden key patterns are identical to the schema`() {
+        val schema = JSONObject(File(contractsDir, "avatarpin-project.schema.json").readText())
+        val fromSchema = (0 until schema.getJSONArray("x-forbiddenKeys").length())
+            .map { schema.getJSONArray("x-forbiddenKeys").getString(it) }
+            .toSet()
+        assertEquals("代码里的禁止键必须与 schema 逐条相同", fromSchema, AvatarPinProject.FORBIDDEN_KEY_PATTERNS.toSet())
+    }
+
+    @Test
     fun `minimal project serializes required fields only`() {
         val project = AvatarPinProject(
             canvas = Canvas(Orientation.UP, 100, 200),

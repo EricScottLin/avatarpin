@@ -103,6 +103,8 @@
 
 ## 兼容与演进
 
-* 读取方必须忽略未知字段；写出方只写 schema 中声明的字段。
+* **读取方遇到未声明的字段必须报错**（schema 是 `additionalProperties: false`，未知字段极可能是协议 bug 或旧版字段，静默忽略会让"贴纸丢了"这类问题无声发生）。三端实现一致：Android `AvatarPinProject.fromJson` 抛 `IllegalArgumentException`，iOS `StrictJSON` 抛 `unknownField`，Web 用 `contracts/validate.mjs` 校验时同样报错。
+* 写出方只写 schema 中声明的字段；可选字段为 `null`/`0` 时**直接不写**，不写 `null` 占位。
+* 前向兼容靠 `schemaVersion`：读到自己不认识的 `schemaVersion` 必须拒绝，而不是尽力解析。
 * 头像二进制不进 JSON：`avatarRef` 指向应用沙盒内的本地文件。
 * 若未来引入 Rust 核心作为唯一解析实现，JSON 不变，只替换解析器。

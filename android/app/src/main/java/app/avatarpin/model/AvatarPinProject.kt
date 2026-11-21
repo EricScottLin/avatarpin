@@ -471,6 +471,8 @@ data class AvatarPinProject(
         fun fromJson(json: JSONObject): AvatarPinProject {
             val version = json.getInt("schemaVersion")
             require(version == CURRENT_SCHEMA_VERSION) { "unsupported schemaVersion $version" }
+            requireDeclaredKeys(json, PROJECT_KEYS)
+            rejectForbiddenKeys(json, "project")
             val peopleJson = json.getJSONArray("people")
             val stickersJson = json.optJSONArray("stickers") ?: JSONArray()
             return AvatarPinProject(
@@ -481,6 +483,65 @@ data class AvatarPinProject(
                 stickers = (0 until stickersJson.length()).map { Sticker.fromJson(stickersJson.getJSONObject(it)) },
                 updatedAt = if (json.isNull("updatedAt")) null else json.optString("updatedAt")?.ifEmpty { null },
             )
+        }
+
+        /** 工程文件顶层允许出现的键（与 schema `properties` + `required` 严格一致）。 */
+        val PROJECT_KEYS = setOf("schemaVersion", "canvas", "source", "people", "stickers", "updatedAt")
+
+        /**
+         * schema 里声明的敏感键模式（与 `contracts/avatarpin-project.schema.json` 的
+         * `x-forbiddenKeys` **逐条相同**，由单测双向比对守门）。
+         *
+         * 这些键一旦出现在工程文件的**任何层级**，都被视为隐私事故（路径、相册标识、
+         * 经纬度、人脸向量/特征模板）。写端本来就不会产生它们；读端也必须拒绝，
+         * 否则"第三方生成的工程文件"可以把人脸向量塞进 App 的落盘文件里。
+         */
+        val FORBIDDEN_KEY_PATTERNS = listOf(
+            "path", "filePath", "uri", "url", "assetIdentifier", "localIdentifier", "phAssetId",
+            "gps", "latitude", "longitude", "location", "name", "personName",
+            "faceVector", "embedding", "faceEmbedding", "descriptor", "cloudId",
+            "email", "phone", "facePrint", "biometricTemplate",
+        )
+
+        /**
+         * 严格读：出现 schema 未声明的键 → 抛 [IllegalArgumentException]。
+         *
+         * 为什么不能"忽略未知字段"：schema 是 `additionalProperties: false`，
+         * 未知键极可能是协议 bug 或旧版残留；静默忽略会让"贴纸丢了""手动位置没保存"
+         * 这类问题无声发生，且无法在真机上复现排查。
+         */
+        fun requireDeclaredKeys(json: JSONObject, declared: Set<String>) {
+            val keys = json.keys()
+            while (keys.hasNext()) {
+                val key = keys.next()
+                require(key in declared) { "unknown field '$key' in ${json.optString("id", "object")}" }
+            }
+        }
+
+        /** 递归拒绝 [FORBIDDEN_KEY_PATTERNS] 命中的任何键（大小写不敏感）。 */
+        fun rejectForbiddenKeys(value: Any?, path: String = "") {
+            when (value) {
+                is JSONObject -> {
+                    val keys = value.keys()
+                    while (keys.hasNext()) {
+                        val key = keys.next()
+                        // 口径：去掉 _/- 后大小写不敏感地做子串匹配
+                        // （`personName` 命中 `name`、`thumbnailPath` 命中 `path`、`phAssetLocalIdentifier` 命中 `localIdentifier`）
+                        val normalized = key.replace("_", "").replace("-", "").lowercase()
+                        val hit = FORBIDDEN_KEY_PATTERNS.firstOrNull { pattern ->
+                            normalized.contains(pattern.replace("_", "").replace("-", "").lowercase())
+                        }
+                        require(hit == null) {
+                            "forbidden field '$key' at $path: 工程文件不得包含路径、相册标识、位置或生物特征数据"
+                        }
+                        rejectForbiddenKeys(value.get(key), if (path.isEmpty()) key else "$path.$key")
+                    }
+                }
+                is org.json.JSONArray -> for (index in 0 until value.length()) {
+                    rejectForbiddenKeys(value.get(index), "$path[$index]")
+                }
+                else -> Unit
+            }
         }
     }
 }
