@@ -1,0 +1,8 @@
+* text=auto eol=lf
+*.png binary
+*.jpg binary
+*.jpeg binary
+*.heic binary
+*.mov binary
+*.mp4 binary
+*.xcodeproj/project.pbxproj text eol=lf

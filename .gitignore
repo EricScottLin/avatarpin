@@ -1,0 +1,55 @@
+# OS / editor
+.DS_Store
+Thumbs.db
+*.swp
+.idea/
+.vscode/
+*.iml
+
+# Gradle / Android
+.gradle/
+build/
+local.properties
+captures/
+.cxx/
+*.apk
+*.aab
+*.keystore
+*.jks
+
+# Kotlin / Java
+*.class
+
+# Node
+node_modules/
+dist/
+coverage/
+.npm/
+*.tsbuildinfo
+
+# Rust
+target/
+core-rust/target/
+
+# Xcode
+*.xcuserstate
+xcuserdata/
+DerivedData/
+*.xcscmblueprint
+*.ipa
+*.dSYM.zip
+
+# Python
+__pycache__/
+*.pyc
+.venv/
+
+# Large / private media (fixtures use generated synthetic samples + manifest only)
+fixtures/media/
+fixtures/local/
+*.heic
+*.HEIC
+*.mov
+*.MOV
+*.mp4
+*.MP4
