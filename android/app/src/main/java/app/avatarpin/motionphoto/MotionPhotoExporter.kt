@@ -182,7 +182,14 @@ object MotionPhotoExporter {
             while (true) {
                 val size = extractor.readSampleData(buffer, 0)
                 if (size < 0) break
-                bufferInfo.set(0, size, extractor.sampleTime, extractor.sampleFlags)
+                // MediaMuxer 只认 MediaCodec 的 BUFFER_FLAG_*；MediaExtractor 的 SAMPLE_FLAG_* 数值不同，
+                // 直接透传会让关键帧标记错位（部分机型播放器因此解不出画面）。这里只保留"同步帧"语义。
+                val flags = if (extractor.sampleFlags and MediaExtractor.SAMPLE_FLAG_SYNC != 0) {
+                    MediaCodec.BUFFER_FLAG_KEY_FRAME
+                } else {
+                    0
+                }
+                bufferInfo.set(0, size, extractor.sampleTime, flags)
                 muxer.writeSampleData(outTrack, buffer, bufferInfo)
                 if (!extractor.advance()) break
             }

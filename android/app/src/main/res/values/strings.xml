@@ -1,13 +1,4 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
     <string name="app_name">头像贴</string>
-    <string name="tab_people">人物</string>
-    <string name="tab_avatars">头像</string>
-    <string name="tab_adjust">调整</string>
-    <string name="tab_export">导出</string>
-    <string name="pick_photo">选择照片</string>
-    <string name="pick_avatar">选择头像</string>
-    <string name="export_start">开始导出</string>
-    <string name="export_motion_unsupported">当前设备/相机不支持动态照片导出，将导出普通照片</string>
-    <string name="error_no_faces">没有检测到人脸，可以用手动框选</string>
 </resources>
