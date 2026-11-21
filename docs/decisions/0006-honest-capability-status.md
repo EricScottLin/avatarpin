@@ -24,6 +24,19 @@
 2. 每一份真机记录必须写到 `docs/reports/*_DEVICE_REPORT.md`，注明机型/系统/相册版本/日期/输入输出格式。
 3. 降级不允许静默：从底层到 UI 一路用字符串传递，最终显示给用户。
 
+## 现状（会被时间打脸的部分，所以要写在这里）
+
+截至最后一次全量验证，`contracts/export-capabilities.json` 里**没有任何一项是 `verified`**，包括：
+
+* Android `standard-motion-photo-1.0-out` / `android-still-out`（`codeReady`）：MediaMuxer/MediaStore 的输出只在 JVM 单测层面被验证（含音轨自检），相册可见性、长按播放、音画同步都没在真机上看过；
+* iOS `apple-live-photo-new-asset`（`codeReady`）：本机无 macOS，**代码从未编译过**，连编译这一关都要等 mac；
+* `vendor-paired-files`（`experimental`）：厂商格式只做探测与安全降级，不宣称原生回封装；
+* `xiaomi-native-out` / `vivo-native-out`（`blocked`）：明确不支持的格式也必须显式声明，UI 不提供入口。
+
+另外，**逐帧轨迹跟随**尚未进入能力矩阵：Android 端导出目前用封面帧的位置合成整段，
+轨迹模型（`MotionFaceTracker`）已就绪但未接入逐帧；iOS 端 `frameProcessor` 已按时间插值。
+接入后要新增一条能力项，并按本 ADR 的规则先给 `codeReady`。
+
 ## 代价
 
 - 文档读起来"没那么漂亮"：大量 🟡。这正是目的。

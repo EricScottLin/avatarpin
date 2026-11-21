@@ -12,8 +12,9 @@
 
 1. 工程文件 `AvatarPinProject.json` v1 是**唯一权威数据结构**，schema 放在 `contracts/`，`additionalProperties: false`（多写一个字段就是错误，避免"隐形扩展"）。
 2. 几何参数全部用**归一化坐标**（0..1，相对画布），不与像素绑定；导出时按目标分辨率换算。
-3. 三端都用同一份 `contracts/examples/*.json` 做解码/回读测试；Android 手写 JSON 映射（不引入 kotlinx.serialization），Windows/iOS 同理手写，保证"字段辣不辣"完全由 schema 决定。
+3. 三端都用同一份 `contracts/examples/*.json` 做解码/回读测试；Android 手写 JSON 映射（不引入 kotlinx.serialization），iOS 是手写的 `StrictJSON` 解码/编码层（不依赖 `JSONDecoder` 的宽松行为），保证"字段合不合法"完全由 schema 决定。
 4. schema 里用 `x-forbiddenKeys` 显式列出**永不允许出现**的键（路径、相册 ID、经纬度、人脸向量、生物特征模板），并用测试守着。
+5. **读端也严格**：`additionalProperties: false` 意味着未知字段必须报错而不是忽略（实现与三端行为见 [契约文档](../CONTRACTS.md#兼容与演进)）。Android 与 iOS 都会拒绝未知字段，并在**读取时**递归拒绝 `x-forbiddenKeys`——否则第三方生成的工程文件可以把人脸向量塞进 App 沙盒。
 
 ## 代价
 
