@@ -39,7 +39,7 @@
 | 任务 | 交付物 | 验证 | 状态 |
 | --- | --- | --- | --- |
 | `AvatarPinProject.json` v1 schema（`additionalProperties: false`） | `contracts/avatarpin-project.schema.json` | `node --test contracts/tests/*.test.mjs` | ✅ |
-| 禁用键清单（不得出现路径/标识符/人脸向量/生物特征模板） | schema `x-forbiddenKeys` | 契约测试 + Android `AvatarPinProjectJsonTest`（30 个禁用键逐条断言） | ✅ |
+| 禁用键清单（不得出现路径/标识符/人脸向量/生物特征模板） | schema `x-forbiddenKeys` | 契约测试（`x-forbiddenKeys` 与 schema 自身一致）+ Android `AvatarPinProjectJsonTest`（22 个键逐条断言、7 种泄漏尝试被读端拒绝、代码清单与 schema 逐条相等）+ iOS `StrictJSON` 同清单 | ✅ |
 | 导出能力矩阵 | `contracts/export-capabilities.json` | 契约测试 + Android `ExportCapabilitiesTest`（断言没有任何能力被标成 `verified`） | ✅ |
 | 零依赖校验器 | `contracts/validate.mjs` | `node contracts/validate.mjs <file>` | ✅ |
 | 两端示例工程文件 | `contracts/examples/{still-photo,motion-photo}.AvatarPinProject.json` | 校验器回归 + 两端解码测试 | ✅ |
@@ -111,7 +111,7 @@
 6. **HDR / 10-bit / Dolby Vision**：在真机端到端验证前一律标注"不支持或将降级"；导出走 8-bit SDR 路径。
 7. **APK 体积**：bundled ML Kit 让 debug APK 约 98 MB；release 会开启 R8 收缩，但仍需按 ABI 拆分 App Bundle 才能瘦身（未做，属发布阶段事项）。
 
-## 8. 下一步（按优先级）
+## 7. 下一步（按优先级）
 
 1. 拿到真机后执行 [真机验收清单](DEVICE_TEST_CHECKLIST.md)，填写 `docs/reports/{IOS,ANDROID}_DEVICE_REPORT.md`。
 2. 在 mac 上执行 `xcodebuild test`，把 iOS 从静态校验推进到真实构建测试。
