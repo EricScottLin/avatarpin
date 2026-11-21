@@ -29,6 +29,15 @@ AvatarPin 是**离线、本地、无账号**的应用。本文件给出可审计
 校验器（`contracts/validate.mjs`）会**拒绝**包含路径、URI、GPS、姓名、向量等字段的工程文件（`additionalProperties: false`），
 并在 `forbiddenKeys` 中显式列出禁用键名，作为回归防线。
 
+三端的**读端同样严格**（不只是校验器）：
+
+* 未知字段 → 报错，不静默忽略（`additionalProperties: false` 的语义）；
+* `x-forbiddenKeys` 命中的键在**读取时**递归拒绝（Android `AvatarPinProject.rejectForbiddenKeys`、iOS `StrictJSON.assertNoForbiddenKeys`）。
+
+为什么要管读端：工程文件会被分享、备份、跨端打开。如果只有写端过滤，别人构造的一份带 `faceVector` /
+`latitude` / `phAssetId` 的工程文件就能让这些数据进入我们的沙盒（甚至随后被我们"顺手"写进导出的文件）。
+Android 有单测逐条尝试 7 种泄漏键，全部必须抛错。
+
 ## 头像引用
 
 `avatarRef` 只是应用沙盒内的本地不透明 ID（例如 `local-avatar-7f3a`），不对应任何相册标识符或文件路径；
