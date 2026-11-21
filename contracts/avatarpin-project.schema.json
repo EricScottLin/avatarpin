@@ -202,6 +202,6 @@
   },
   "x-forbiddenKeys": [
     "path", "filePath", "uri", "url", "assetIdentifier", "localIdentifier", "phAssetId", "gps", "latitude", "longitude", "location",
-    "name", "personName", "faceVector", "embedding", "faceEmbedding", "descriptor", "cloudId", "email", "phone"
+    "name", "personName", "faceVector", "embedding", "faceEmbedding", "descriptor", "cloudId", "email", "phone", "facePrint", "biometricTemplate"
   ]
 }

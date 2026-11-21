@@ -155,6 +155,9 @@ object JpegSegments {
     fun firstXmpPayload(reader: ByteReader): ByteArray? =
         extractXmpPayloads(reader, parse(reader)).firstOrNull()
 
+    fun firstXmpPayload(reader: ByteReader, layout: Layout): ByteArray? =
+        extractXmpPayloads(reader, layout).firstOrNull()
+
     private fun readFully(reader: ByteReader, position: Long, length: Int): ByteArray {
         val out = ByteArray(length)
         var done = 0

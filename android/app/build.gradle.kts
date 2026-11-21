@@ -81,6 +81,8 @@ val copyContractsAssets = tasks.register<Sync>("copyContractsAssets") {
 // 单元测试也要读同一份契约：直接把 contracts 目录本身加进测试资源路径
 tasks.withType<Test>().configureEach {
     systemProperty("avatarpin.contracts.dir", rootProject.file("../contracts").absolutePath)
+    // 合成样本（fixtures/media/*）的交叉校验同样需要真实路径
+    systemProperty("avatarpin.fixtures.dir", rootProject.file("../fixtures").absolutePath)
 }
 
 // 契约资源直接进 application 的 assets 源集（AGP 8.7 的 addGeneratedSourceDirectory 需要

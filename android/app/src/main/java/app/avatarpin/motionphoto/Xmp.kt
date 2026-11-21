@@ -48,9 +48,21 @@ object Xmp {
         val containerItems: List<ContainerItem> = emptyList(),
         val hasRdfDescription: Boolean = false,
     ) {
+        /**
+         * 按命名空间 + 本地名取值。
+         *
+         * 不能只查“第一个 URI 匹配的前缀”：真实文件里同一个 URI 常被声明多次、
+         * 且 `xmlns:GCamera` 这类**属性名**也会被扫进命名空间表，如果它先出现，
+         * 就会去找 `xmlns:GCamera:MotionPhoto` 而永远取不到值。
+         * 因此这里遍历所有 URI 匹配的前缀，逐个尝试。
+         */
         fun get(namespace: String, local: String): String? {
-            val prefix = namespaces.entries.firstOrNull { it.value == namespace }?.key ?: return null
-            return properties["$prefix:$local"]
+            for ((prefix, uri) in namespaces) {
+                if (uri != namespace) continue
+                val key = "$prefix:$local"
+                if (properties.containsKey(key)) return properties[key]
+            }
+            return null
         }
 
         fun getBool(namespace: String, local: String): Boolean? = when (get(namespace, local)?.trim()?.lowercase()) {
@@ -102,7 +114,9 @@ object Xmp {
         val items = ArrayList<ContainerItem>()
 
         for ((prefix, uri) in scanTag(xml, "rdf:Description").flatMap { attrsOf(it) }) {
-            if (uri.startsWith("http://") || uri.startsWith("adobe:ns:")) namespaces[prefix] = uri
+            if ((uri.startsWith("http://") || uri.startsWith("adobe:ns:")) && !prefix.startsWith("xmlns")) {
+                namespaces[prefix] = uri
+            }
         }
         // 通用 XML 惯例：xmlns 声明可以在任意元素上（含 Container:Directory 等）
         for (m in Regex("""xmlns:([A-Za-z0-9_\-]+)\s*=\s*"([^"]*)"""").findAll(xml)) {

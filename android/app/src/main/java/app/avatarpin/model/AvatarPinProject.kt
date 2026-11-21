@@ -8,7 +8,7 @@ import org.json.JSONObject
  *
  * 权威定义：`contracts/avatarpin-project.schema.json`；字段语义见 `docs/CONTRACTS.md`。
  * 全部手写 `toJson` / `fromJson`（不用反射、不用代码生成），因此两头（Swift Codable、
- * Kotlin 手写）可以读同一份 `contracts/examples/*.json` 做互操作测试。
+ * Kotlin 手写）可以读同一份 `contracts/examples` 下的示例文件做互操作测试。
  *
  * 隐私约束：工程文件只保存**编辑意图**（归一化几何 + 不透明本地引用），
  * 禁止出现路径、相册标识符、GPS、姓名、人脸向量。
@@ -36,7 +36,8 @@ data class FaceRect(
         .put("centerY", centerY.normalized())
         .put("width", width.normalized())
         .put("height", height.normalized())
-        .put("rotationDeg", rotationDeg.normalized())
+        // rotationDeg 可选：0 表示正立，省略避免与契约示例/其他端漂移
+        .apply { if (rotationDeg != 0.0) put("rotationDeg", rotationDeg.normalized()) }
         .put("confidence", confidence.normalized())
 
     companion object {
@@ -68,7 +69,10 @@ data class AutoPlacement(
         .put("scale", scale.normalized())
         .put("offsetX", offsetX.normalized())
         .put("offsetY", offsetY.normalized())
-        .put("lockedDiameter", lockedDiameter?.normalized() ?: JSONObject.NULL)
+        .apply {
+            // 可选字段：语义为“未锁定”时省略，避免契约示例与实现互相漂移
+            lockedDiameter?.let { put("lockedDiameter", it.normalized()) }
+        }
 
     companion object {
         /** 蓝图约定：默认头像直径 = 脸宽 × 1.15。 */
@@ -208,7 +212,8 @@ data class Keyframe(
         .put("centerY", centerY.normalized())
         .put("width", width.normalized())
         .put("height", height.normalized())
-        .put("rotationDeg", rotationDeg.normalized())
+        // rotationDeg 是可选字段：0 表示"正立"，省略可减小文件体积、避免与示例漂移
+        .apply { if (rotationDeg != 0.0) put("rotationDeg", rotationDeg.normalized()) }
         .put("confidence", confidence.normalized())
         .put("source", source.wire)
 
