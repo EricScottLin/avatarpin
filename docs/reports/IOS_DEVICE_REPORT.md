@@ -1,6 +1,11 @@
 # iOS 真机测试报告
 
-> 状态：**未执行**（模板）。本仓库开发环境为 Linux，无 macOS/Xcode 与 iPhone，iOS 代码目前只通过静态校验（`python3 ios/scripts/check_project.py`）。
+> 状态：**未执行**（模板）。本仓库开发环境为 Linux，无 macOS/Xcode 与 iPhone。
+>
+> 已完成的验证只有 **A5 静态校验**：`python3 ios/scripts/check_project.py` → `project OK`（395 项：
+> pbxproj 真解析 / scheme / 文件存在 / 与 `contracts/` 逐条比对 / 无联网代码）。
+> **iOS 代码从未被编译过**（A6 未执行），因此本报告第一件事是"能不能编过"，其次才是功能。
+> 静态校验在 Linux 上跑，不需要在本表填结果——但请把 `git rev-parse HEAD` 与 `xcodebuild -version` 记下来。
 
 ## 基本信息
 
@@ -17,9 +22,11 @@
 
 | 项 | 命令 | 结果 |
 | --- | --- | --- |
-| 编译 | `xcodebuild -project AvatarPin.xcodeproj -scheme AvatarPin build` | 未测 |
-| 单元测试 | `xcodebuild test -destination 'platform=iOS Simulator,name=iPhone 15'` | 未测 |
-| 静态校验（Linux 可跑） | `python3 ios/scripts/check_project.py` | 见仓库 CI 记录 |
+| 编译（**首次 macOS 打开最可能出问题的一步**） | `xcodebuild -project AvatarPin.xcodeproj -scheme AvatarPin -destination 'platform=iOS Simulator,name=iPhone 15' build` | 未测 |
+| 单元测试（86 个用例） | `xcodebuild test -destination 'platform=iOS Simulator,name=iPhone 15'` | 未测 |
+| 静态校验（Linux 已跑） | `python3 ios/scripts/check_project.py` | ✅ `project OK`（395 项） |
+
+> 若编译失败：把完整报错贴进"失败与缺陷"表即可——静态校验只能证明结构与契约一致，不能证明类型检查通过。
 
 ## 结果
 
