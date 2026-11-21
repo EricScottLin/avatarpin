@@ -24,6 +24,9 @@ MVP 走路径 2（重封装）。实现要点：
 ## 代价
 
 - 头像只能在**一帧**（封面的那一帧）上正确跟随；逐帧跟随需要路径 1，留作后续。
+  为了让这个"后续"不至于变成一个没人知道的欠账，[`MotionFrameRenderTest`](../../android/app/src/test/java/app/avatarpin/editor/MotionFrameRenderTest.kt)
+  已经把"逐帧跟随"该有的行为（跟随、手动优先、不可靠区间、静态照片不受时间影响）用合成帧钉住了；
+  接入时只差"解码每一帧 → 换成 `EditorCore.atTimestamp` 的工程快照"这一步。
 - 厂商私有格式（部分小米/vivo/OPPO 机型）的主图与视频耦合方式不同，只做探测 + 安全降级。
 
 ## 如何验证
