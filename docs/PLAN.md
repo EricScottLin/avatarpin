@@ -17,7 +17,7 @@
 | Android 单元测试 | `cd android && gradle :app:testDebugUnitTest --offline` | ✅ 128 项通过 |
 | Android 构建 + lint | `gradle :app:assembleDebug :app:lintDebug --offline` | ✅ BUILD SUCCESSFUL，`app-debug.apk` 已产出 |
 | iOS 工程静态校验 | `python3 ios/scripts/check_project.py` | ✅ project OK（395 项检查；本机无 Xcode，见 §4） |
-| 端到端契约严格性 | `gradle :app:testDebugUnitTest --tests 'app.avatarpin.model.*'` | ✅ 未知字段报错、22 个禁止键模式与 schema 逐条相同 |
+| 契约严格性（读端） | `gradle :app:testDebugUnitTest --tests 'app.avatarpin.model.*'` | ✅ 未知字段报错、禁止键清单与 schema 逐条相同 |
 
 ---
 

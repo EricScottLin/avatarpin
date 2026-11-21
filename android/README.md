@@ -23,7 +23,7 @@ gradle :app:lintDebug --offline             # abortOnError = true，必须零 er
 ```text
 app/src/main/java/app/avatarpin/
   MainActivity.kt            # 入口：系统照片选择器（不申请相册权限）+ 相册 EDIT/SEND 入口
-  model/AvatarPinProject.kt  # 手写 JSON 映射，严格对齐 contracts/avatarpin-project.schema.json
+  model/AvatarPinProject.kt  # 手写 JSON 映射；未知字段/禁用键在读取时直接报错
   motionphoto/               # 动态照片：探测 / JPEG 段 / ISOBMFF / 重封装 / 导出
     MotionPhotoProbe.kt      #   XMP Container Directory + 旧式 MicroVideo
     MotionPhotoPackager.kt   #   重建主图 + 视频，重算长度与偏移，回读自检

@@ -215,8 +215,13 @@ xcodebuild -project AvatarPin.xcodeproj -scheme AvatarPin \
 
 ---
 
-## 8. 文档不一致提醒
+## 8. 契约口径（已统一）
 
-`docs/CONTRACTS.md` 写"读者应忽略未知字段"，而 `contracts/avatarpin-project.schema.json`
-是 `additionalProperties: false`，本工程按**严格失败**实现（未知字段 → `ProjectCodingError.unknownField`），
-以便尽早暴露三端漂移。两处说法需要在文档层统一（本目录不改 `docs/`，已报告给负责人）。
+`contracts/avatarpin-project.schema.json` 是 `additionalProperties: false`，因此三端的读取行为一致：
+**未知字段一律报错**，不是忽略。本工程实现为 `ProjectCodingError.unknownField`；
+Android 端对应 `AvatarPinProject.requireDeclaredKeys`；[`docs/CONTRACTS.md`](../docs/CONTRACTS.md)
+的"兼容与演进"一节已改为同样口径，并说明可选字段为 `null`/`0` 时直接不写。
+
+禁用键（`x-forbiddenKeys`，22 条）也在**读取**时递归检查，而不只是在写出时过滤：
+第三方或旧版本产生的工程文件如果夹带 `faceVector` / `latitude` / `phAssetId`，会被直接拒绝，
+不会落进 App 沙盒。
