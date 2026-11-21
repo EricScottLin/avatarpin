@@ -9,7 +9,7 @@
    `centerX/centerY` 为圆心相对画布左上角的位置；`diameterByCanvasWidth` 为直径 / 画布宽度。
 2. **只存编辑意图**：不存媒体字节、不存相册 URI、不存文件路径、不存 GPS、不存人脸向量。
 3. **版本化**：首行字段 `schemaVersion` 必须为 `1`。破坏性变更才升级主版本；新增可选字段在同一版本内向后兼容。
-4. **两端同构**：Swift `Codable`、Kotlin `kotlinx.serialization` 都能直接编解码本文件；未知字段在读取时忽略，在写出时丢弃（保证不泄露）。
+4. **三端同构**：Android 手写 JSON 映射、iOS `Codable` + `StrictJSON`、Web 用 `contracts/validate.mjs`。三端读到**未声明字段一律报错**（schema 是 `additionalProperties: false`），写出时只写声明过的字段（保证不泄露）。详见 [兼容与演进](#兼容与演进)。
 
 ## 顶层字段
 
