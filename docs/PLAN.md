@@ -16,7 +16,8 @@
 | Rust ↔ 样本交叉校验 | `cargo run --offline --quiet --example verify_fixtures -- ../fixtures/manifest.json` | ✅ fixtures OK |
 | Android 单元测试 | `cd android && gradle :app:testDebugUnitTest --offline` | ✅ 128 项通过 |
 | Android 构建 + lint | `gradle :app:assembleDebug :app:lintDebug --offline` | ✅ BUILD SUCCESSFUL，`app-debug.apk` 已产出 |
-| iOS 工程静态校验 | `python3 ios/scripts/check_project.py` | ✅ project OK（本机无 Xcode，见 §4） |
+| iOS 工程静态校验 | `python3 ios/scripts/check_project.py` | ✅ project OK（395 项检查；本机无 Xcode，见 §4） |
+| 端到端契约严格性 | `gradle :app:testDebugUnitTest --tests 'app.avatarpin.model.*'` | ✅ 未知字段报错、22 个禁止键模式与 schema 逐条相同 |
 
 ---
 
@@ -80,13 +81,13 @@
 
 | 任务 | 交付物 | 验证 | 状态 |
 | --- | --- | --- | --- |
-| 完整 Xcode 工程（App / Models / Render / Faces / Media / Editor / UI / Tests） | `ios/AvatarPin.xcodeproj`、`ios/AvatarPin/` | `python3 ios/scripts/check_project.py`（本机无 Xcode） | 🟡 |
-| 工程 JSON 编解码与 schema 一致 | `ios/AvatarPin/Models/` | `check_project.py` 交叉校验 + XCTest（mac 上执行） | 🟡 |
-| 几何内核（与 Android/Web 同公式） | `ios/AvatarPin/Render/` | XCTest（mac 上执行） | 🟡 |
-| Vision 人脸检测 + 阅读顺序 | `ios/AvatarPin/Faces/` | 🟡 mock 测试；真机精度待验 | 🟡 |
-| 轨迹模型与用户修正 | `ios/AvatarPin/Models/` | 🟡 | 🟡 |
-| Live Photo 渲染导出（`PHLivePhotoEditingContext`） | `ios/AvatarPin/Media/` | 🟡 必须真机验收 | 🟡 |
-| SwiftUI 编辑器界面 | `ios/AvatarPin/UI/` | 🟡 需 Xcode 预览 | 🟡 |
+| 完整 Xcode 工程（App / Models / Render / Faces / Media / Editor / UI / Tests，24 个源文件 ~6200 行） | `ios/AvatarPin.xcodeproj`、`ios/AvatarPin/` | `python3 ios/scripts/check_project.py` → 395 项（pbxproj 真解析、scheme、文件存在、契约比对）；**本机无 Xcode，代码从未编译过** | 🟡 |
+| 工程 JSON 编解码与 schema 严格一致 | `ios/AvatarPin/Models/StrictJSON.swift` | 脚本交叉校验（字段/枚举/边界/禁用键）+ 86 个 XCTest（mac 上执行） | 🟡 |
+| 几何内核（与 Android/Web 同公式） | `ios/AvatarPin/Render/AvatarGeometry.swift` | 脚本逐条比对常量 + XCTest | 🟡 |
+| Vision 人脸检测 + 阅读顺序 | `ios/AvatarPin/Faces/FaceDetector.swift` | 🟡 真机精度待验 | 🟡 |
+| 轨迹模型与用户修正 | `ios/AvatarPin/Faces/FaceTrack.swift` | 脚本检查关键断言存在；XCTest 待 mac | 🟡 |
+| Live Photo 渲染导出（`PHLivePhotoEditingContext` + 逐帧 `frameProcessor`） | `ios/AvatarPin/Media/LivePhotoExporter.swift` | 🟡 必须真机验收（D1–D9） | 🟡 |
+| SwiftUI 编辑器界面 | `ios/AvatarPin/UI/EditorView.swift` | 🟡 需 Xcode 预览 | 🟡 |
 
 ## 5. Rust 格式核心
 
