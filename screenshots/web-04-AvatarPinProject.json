@@ -1,0 +1,147 @@
+{
+  "schemaVersion": 1,
+  "canvas": {
+    "orientation": "up",
+    "width": 1200,
+    "height": 900
+  },
+  "source": {
+    "kind": "photo",
+    "isMotionPhoto": false,
+    "formatFamily": "stillImage",
+    "hasAudio": false
+  },
+  "people": [
+    {
+      "id": "956c5c9c-6d3c-43e0-b324-d632bc1f192b",
+      "displayOrder": 0,
+      "coverFace": {
+        "centerX": 0.36,
+        "centerY": 0.33576416666666664,
+        "width": 0.09775,
+        "height": 0.16943333333333335,
+        "confidence": 0.9790001635998488
+      },
+      "avatarRef": "local-avatar-demo1",
+      "placement": {
+        "auto": {
+          "scale": 1.15,
+          "offsetX": 0,
+          "offsetY": 0,
+          "lockedDiameter": null
+        },
+        "manual": null
+      },
+      "track": null,
+      "status": "ready",
+      "style": {
+        "shape": "circle",
+        "borderWidth": 0.004,
+        "borderColor": "#FFFFFF"
+      }
+    },
+    {
+      "id": "9615ed5e-acc3-4782-9d75-4b63626570db",
+      "displayOrder": 1,
+      "coverFace": {
+        "centerX": 0.64,
+        "centerY": 0.32576416666666663,
+        "width": 0.09775,
+        "height": 0.16943333333333335,
+        "confidence": 0.9171712538413703
+      },
+      "avatarRef": "local-avatar-demo2",
+      "placement": {
+        "auto": {
+          "scale": 1.15,
+          "offsetX": 0,
+          "offsetY": 0,
+          "lockedDiameter": null
+        },
+        "manual": null
+      },
+      "track": null,
+      "status": "ready",
+      "style": {
+        "shape": "circle",
+        "borderWidth": 0.004,
+        "borderColor": "#FFFFFF"
+      }
+    },
+    {
+      "id": "63d829d2-2270-420b-b861-8d96505f8f23",
+      "displayOrder": 2,
+      "coverFace": {
+        "centerX": 0.26,
+        "centerY": 0.5150166666666667,
+        "width": 0.115,
+        "height": 0.19933333333333333,
+        "confidence": 0.9129291647463106
+      },
+      "avatarRef": "local-avatar-demo3",
+      "placement": {
+        "auto": {
+          "scale": 1.15,
+          "offsetX": 0,
+          "offsetY": 0,
+          "lockedDiameter": null
+        },
+        "manual": null
+      },
+      "track": null,
+      "status": "ready",
+      "style": {
+        "shape": "circle",
+        "borderWidth": 0.004,
+        "borderColor": "#FFFFFF"
+      }
+    },
+    {
+      "id": "d28e284d-61a5-4f72-b5ee-aa882ae3c75a",
+      "displayOrder": 3,
+      "coverFace": {
+        "centerX": 0.58,
+        "centerY": 0.5347675000000001,
+        "width": 0.12075000000000001,
+        "height": 0.2093,
+        "confidence": 0.913917962713167
+      },
+      "avatarRef": null,
+      "placement": {
+        "auto": {
+          "scale": 1.15,
+          "offsetX": 0,
+          "offsetY": 0,
+          "lockedDiameter": null
+        },
+        "manual": null
+      },
+      "track": null,
+      "status": "unassigned"
+    },
+    {
+      "id": "85bf04d0-0260-4b7c-9003-7b5fdc26b8c5",
+      "displayOrder": 4,
+      "coverFace": {
+        "centerX": 0.84,
+        "centerY": 0.5552658333333335,
+        "width": 0.10925,
+        "height": 0.18936666666666668,
+        "confidence": 0.9261856091790833
+      },
+      "avatarRef": null,
+      "placement": {
+        "auto": {
+          "scale": 1.15,
+          "offsetX": 0,
+          "offsetY": 0,
+          "lockedDiameter": null
+        },
+        "manual": null
+      },
+      "track": null,
+      "status": "unassigned"
+    }
+  ],
+  "stickers": []
+}

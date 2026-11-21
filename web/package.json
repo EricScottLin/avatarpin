@@ -1,0 +1,13 @@
+{
+  "name": "@avatarpin/web-demo",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "description": "AvatarPin 浏览器演示：本地圆形头像合成、人物列表、工程 JSON 导出",
+  "scripts": {
+    "test": "node --test tests/*.test.mjs",
+    "serve": "node scripts/serve.mjs",
+    "screenshots": "node scripts/render-screenshots.mjs"
+  },
+  "engines": { "node": ">=22" }
+}
