@@ -49,20 +49,49 @@ object MediaStoreWriter {
         isMotion: Boolean,
     ): String {
         require(bytes.isNotEmpty()) { "导出内容为空" }
-        val resolver = context.contentResolver
-        val collection = if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.Q) {
-            MediaStore.Images.Media.getContentUri(MediaStore.VOLUME_EXTERNAL_PRIMARY)
-        } else {
-            MediaStore.Images.Media.EXTERNAL_CONTENT_URI
-        }
-        val values = ContentValues().apply {
-            put(MediaStore.Images.Media.DISPLAY_NAME, sanitize(displayName) + ".jpg")
-            put(MediaStore.Images.Media.MIME_TYPE, mimeType)
-            put(MediaStore.Images.Media.RELATIVE_PATH, ALBUM)
-            put(MediaStore.Images.Media.IS_PENDING, 1)
-            // 明确标为"我们自己生成的"，方便用户在图库里筛掉
-            put(MediaStore.Images.Media.DESCRIPTION, if (isMotion) "AvatarPin 动态照片" else "AvatarPin 照片")
-        }
+        return insertAndWrite(
+            resolver = context.contentResolver,
+            collection = collection(),
+            values = pendingRow(displayName, mimeType, isMotion),
+            bytes = bytes,
+        ).toString()
+    }
+
+    /** 相册集合：优先外部存储主卷（Android 10+）。 */
+    fun collection(): Uri = if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.Q) {
+        MediaStore.Images.Media.getContentUri(MediaStore.VOLUME_EXTERNAL_PRIMARY)
+    } else {
+        MediaStore.Images.Media.EXTERNAL_CONTENT_URI
+    }
+
+    /**
+     * 待插入的媒体行（`IS_PENDING = 1`）。
+     *
+     * 抽成纯函数是为了能在 JVM 单测里断言"我们到底往相册写了什么字段"，
+     * 而不需要在测试里伪造一个 ContentProvider。
+     */
+    fun pendingRow(displayName: String, mimeType: String, isMotion: Boolean): ContentValues = ContentValues().apply {
+        put(MediaStore.Images.Media.DISPLAY_NAME, sanitize(displayName) + ".jpg")
+        put(MediaStore.Images.Media.MIME_TYPE, mimeType)
+        put(MediaStore.Images.Media.RELATIVE_PATH, ALBUM)
+        put(MediaStore.Images.Media.IS_PENDING, 1)
+        // 明确标为"我们自己生成的"，方便用户在图库里筛掉
+        put(MediaStore.Images.Media.DESCRIPTION, if (isMotion) "AvatarPin 动态照片" else "AvatarPin 照片")
+    }
+
+    /**
+     * 发布行（`IS_PENDING = 0`）。
+     *
+     * 只有内容写完才发布；否则图库里会短暂出现一个读不出来的条目。
+     */
+    fun publishedRow(): ContentValues = ContentValues().apply { put(MediaStore.Images.Media.IS_PENDING, 0) }
+
+    /**
+     * 插入 → 写入 → 发布；任何一步失败都删掉**自己刚插入的那一行**再抛异常。
+     *
+     * 绝不 UPDATE/DELETE 既有媒体（用户原图必须字节不变）。
+     */
+    private fun insertAndWrite(resolver: ContentResolver, collection: Uri, values: ContentValues, bytes: ByteArray): Uri {
         val uri: Uri = resolver.insert(collection, values)
             ?: throw IOException("无法在相册中创建文件（可能需要相册权限）")
         try {
@@ -70,25 +99,26 @@ object MediaStoreWriter {
                 stream.write(bytes)
                 stream.flush()
             } ?: throw IOException("无法写入相册文件")
-            val done = ContentValues().apply { put(MediaStore.Images.Media.IS_PENDING, 0) }
-            resolver.update(uri, done, null, null)
-            return uri.toString()
+            resolver.update(uri, publishedRow(), null, null)
+            return uri
         } catch (error: Throwable) {
-            // 不留半成品：删掉刚插入的行
+            // 不留半成品：只删自己刚插入的那一行
             runCatching { resolver.delete(uri, null, null) }
             throw error
         }
     }
 
     /** 文件名只保留安全字符，避免图库/文件系统特殊字符问题。 */
-    private fun sanitize(name: String): String =
-        name.replace(Regex("[^A-Za-z0-9._-]"), "_").take(120).ifEmpty { "AvatarPin" }
+    fun sanitize(name: String): String {
+        // 连续的点全部折叠成一个下划线（".." 是最典型的路径穿越片段）
+        val cleaned = name.replace(Regex("[^A-Za-z0-9._-]"), "_").replace(Regex("\\.{2,}"), "_").take(120)
+        // 只允许字母/数字开头的文件名：去掉前导点，避免 "." / ".." / 隐藏文件与路径穿越
+        val trimmed = cleaned.trimStart('.')
+        return trimmed.ifEmpty { "AvatarPin" }
+    }
 
-    /** 旧系统需要 WRITE_EXTERNAL_STORAGE 时的检查（Android 10+ 走 MediaStore 不需要）。 */
-    @Suppress("unused")
+    /** 写入相册是否需要 `WRITE_EXTERNAL_STORAGE`（`minSdk = 29` 起始终不需要）。 */
     fun needsLegacyWritePermission(): Boolean =
-        Build.VERSION.SDK_INT < Build.VERSION_CODES.Q && !Environment.getExternalStorageState().equals(Environment.MEDIA_MOUNTED)
-
-    @Suppress("unused")
-    internal fun contentResolverOf(context: Context): ContentResolver = context.contentResolver
+        Build.VERSION.SDK_INT < Build.VERSION_CODES.Q &&
+        Environment.getExternalStorageState() != Environment.MEDIA_MOUNTED
 }
