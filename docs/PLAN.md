@@ -99,7 +99,7 @@
 | ISOBMFF 顶层 box 与 `moov/mvhd|trak` 基本读取 | `core-rust/crates/isobmff` | 单测 | ✅ |
 | Motion Photo 统一探测（standard / microvideo / paired） | `core-rust/crates/probe` | 单测 + `verify_fixtures` 与 `fixtures/manifest.json` 交叉校验 | ✅ |
 | 与 Android 实现对照 | `fixtures/` 双端交叉测试 | Android `CrossCheckFixturesTest` + Rust `verify_fixtures` | ✅ |
-| iOS/Android 静态库接入 | `core-rust/README.md` | 🟡 仅在 Linux 验证了 Android target 的交叉编译，iOS 需 mac | 🟡 |
+| iOS/Android 静态库接入 | `core-rust/README.md` | ⬜ 未验证：本机 Rust 未安装 `aarch64-linux-android` target、SDK 内也无 NDK，交叉编译从未跑通；iOS 需 mac | 🟡 |
 
 ## 6. 已知风险与阻塞（如实记录）
 

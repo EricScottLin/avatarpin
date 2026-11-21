@@ -23,16 +23,21 @@
 
 | # | 检查 | 命令 | 通过条件 |
 | --- | --- | --- | --- |
-| A1 | 共享协议与能力矩阵 | `cd contracts && npm test` | 全部示例通过；非法字段被拒绝；能力矩阵枚举与两端一致 |
-| A2 | Web 演示（几何/渲染/导出/工程 JSON） | `cd web && npm test` | 全部通过；导出的 project JSON 通过 `contracts/validate.mjs` |
-| A3 | Android JVM 单测 | `cd android && ./gradlew :app:testDebugUnitTest` | 全部通过（Motion Photo 探测/解包/重封装、轨迹插值、合成像素断言、阅读顺序） |
-| A4 | Android 构建 | `cd android && ./gradlew :app:assembleDebug` | `BUILD SUCCESSFUL` |
-| A5 | iOS 工程静态校验 | `cd ios && python3 scripts/check_project.py` | 每个源文件都在工程里、Info.plist 权限描述齐全、无 GPL 引用 |
-| A6 | iOS 单元测试 | `cd ios && xcodebuild ... test` | 全部通过（需 mac，CI 上登记为待跑） |
-| A7 | Rust 格式核心 | `cd core-rust && cargo test` | 全部通过 |
-| A8 | Rust 交叉编译 | `cargo build --release --target aarch64-linux-android` 等 | 目标列表全部成功 |
-| A9 | 交叉实现一致性 | `cd android && ./gradlew :app:testDebugUnitTest --tests '*CrossCheckTest'` | Kotlin 与 Rust 对同一批合成样本的探测结论完全一致 |
-| A10 | 样本 manifest | `node fixtures/tools/verify_manifest.mjs` | 所有 manifest 字段齐全、不含隐私字段、sha256 匹配 |
+| A1 | 共享协议与能力矩阵 | `cd contracts && node --test tests/*.test.mjs` | ✅ 16 项通过：示例全部合法；`additionalProperties:false` 生效；能力矩阵枚举与两端一致 |
+| A2 | Web 演示（几何/渲染/导出/工程 JSON） | `cd web && npm test` | ✅ 39 项通过；导出的 project JSON 通过 `contracts/validate.mjs` |
+| A3 | Android JVM 单测 | `cd android && gradle :app:testDebugUnitTest --offline` | ✅ 128 项通过（探测/重封装、音轨透传与自检、轨迹、合成像素断言、编辑状态机、MediaStore 行字段） |
+| A4 | Android 构建 + lint | `cd android && gradle :app:assembleDebug :app:lintDebug --offline` | ✅ `BUILD SUCCESSFUL`，产出 `app-debug.apk`；lint `abortOnError` 下零 error |
+| A5 | iOS 工程静态校验 | `python3 ios/scripts/check_project.py` | ✅ `project OK`（395 项）：pbxproj 真解析、scheme 与 target 关系、源码文件存在、与 `contracts/` 逐条比对、无联网代码 |
+| A6 | iOS 单元测试 | `xcodebuild -scheme AvatarPin test` | ⬜ 需 macOS：86 个 XCTest 用例已写，本机无法执行；**iOS 代码从未编译过**，以此命令为准 |
+| A7 | Rust 格式核心 | `cd core-rust && cargo test --workspace --offline` | ✅ 40 项通过 |
+| A8 | Rust 交叉编译 | `cargo build --release --target aarch64-linux-android` | ⬜ 未执行：本机 Rust 只装了 host std（Android target 未安装）且 NDK 不在 SDK 内；此前“已验证 Android target”的说法已更正 |
+| A9 | 交叉实现一致性 | `gradle :app:testDebugUnitTest --tests '*CrossCheckFixturesTest'` + `cargo run --example verify_fixtures -- ../fixtures/manifest.json` | ✅ 两侧对同一批合成样本的结论与 manifest 完全一致（`fixtures OK`） |
+| A10 | 样本 manifest | `node fixtures/tools/verify_manifest.mjs fixtures/manifest.json` | ✅ `manifest OK`：6 个合成样本，字段齐全、无隐私字段、sha256 匹配 |
+
+## 现状（最后一次全量执行）
+
+A1–A5、A7、A9、A10 全部通过；**A6（iOS 编译与测试）与 A8（Rust 交叉编译）本机不具备条件，标为未执行**；
+D 类（真机）全部未执行。任何“动态照片真的能用”的结论都必须等 D 类记录。
 
 ## D 类：真机验收清单（摘要，完整版见 [DEVICE_TEST_CHECKLIST.md](DEVICE_TEST_CHECKLIST.md)）
 
