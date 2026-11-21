@@ -27,7 +27,7 @@ enum ExportCapabilities {
         /// 给用户看的标签：`verified` 之外一律带"待验证"。
         var userVisibleLabel: String {
             switch self {
-            case .verified: return "可用"
+            case .verified: return "已验证（真机可用）"
             case .codeReady: return "可导出（待设备验证）"
             case .experimental: return "实验性"
             case .blocked: return "不可用"
@@ -70,9 +70,13 @@ enum ExportCapabilities {
         let capability: String
         let userCopy: String
         let status: Status
+        /// 契约里该条目的"原因/说明"字段（用于镜像校验与展示）。
+        var reason: String { capability }
     }
 
     struct Platform: Equatable {
+        /// 平台标识（与契约 `platforms.<id>` 的 key 相同）。
+        let id: String
         let displayName: String
         let minOSVersion: String
         let inputs: [InputFormat]
@@ -114,6 +118,7 @@ enum ExportCapabilities {
     ///
     /// 刻意不在这里写任何 `verified`：真机报告为空时，代码里也不允许出现"已验证"。
     static let iOS = Platform(
+        id: "ios",
         displayName: "iOS",
         minOSVersion: "17.0",
         inputs: [

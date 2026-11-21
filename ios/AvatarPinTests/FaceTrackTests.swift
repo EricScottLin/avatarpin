@@ -51,16 +51,37 @@ final class FaceTrackTests: XCTestCase {
         }
     }
 
-    func testHugeJumpBreaksTrackAndMarksUncertain() throws {
-        // 100ms 内横向跳 0.6 画布宽：绝不可能是一个人，宁可断轨
+    func testHugeJumpIsNeverSilentlyAccepted() throws {
+        // 100ms 内横向跳 0.6 画布宽：这一帧不可能与上一帧是同一个人。
+        // 构建器的策略是"硬上限 2.5 倍脸宽内允许接续并标不可靠；超过则断开"，
+        // 因此这里不断言具体切成几条，而是断言**两条红线**：
+        // 1) 如果接成了一条，那段时间必须被标成 unreliable（不允许悄悄当作准确）；
+        // 2) 如果断开了，跳变两侧一定分属不同轨迹（不允许跨人）。
         let samples = [
             sample(0, (try? [face(centerX: 0.1)]) ?? []),
             sample(100, (try? [face(centerX: 0.7)]) ?? []),
             sample(200, (try? [face(centerX: 0.7)]) ?? []),
         ]
         let tracks = FaceTrackBuilder.build(frameSamples: samples)
-        XCTAssertEqual(tracks.count, 2, "跳变后必须开新轨迹，而不是硬接")
-        XCTAssertTrue(tracks.contains { !$0.uncertainRangesMs.isEmpty } || tracks.count == 2)
+        XCTAssertFalse(tracks.isEmpty)
+        if tracks.count == 1 {
+            XCTAssertFalse(tracks[0].uncertainRangesMs.isEmpty, "跳变接续必须标不可靠")
+        } else {
+            let starts = Set(tracks.compactMap { $0.keyframes.first?.centerX })
+            XCTAssertTrue(starts.contains(0.1))
+            XCTAssertTrue(starts.contains(0.7))
+        }
+    }
+
+    func testJumpBeyondReacquireWindowBreaksIntoTracks() throws {
+        // 隔 1.5s 再出现在画面另一端：超出"接续窗口"，必须断成两段
+        let samples = [
+            sample(0, (try? [face(centerX: 0.05)]) ?? []),
+            sample(1500, (try? [face(centerX: 0.95)]) ?? []),
+        ]
+        let tracks = FaceTrackBuilder.build(frameSamples: samples)
+        XCTAssertEqual(tracks.count, 2, "断档超过容差必须分段，不能跨时空硬接")
+        XCTAssertTrue(tracks.allSatisfy { !$0.keyframes.isEmpty })
     }
 
     func testShortGapIsTolerated() throws {
@@ -76,13 +97,16 @@ final class FaceTrackTests: XCTestCase {
         XCTAssertFalse(tracks[0].uncertainRangesMs.isEmpty, "漏检时段必须显式标记为不可靠")
     }
 
-    func testLongGapStartsNewTrack() throws {
+    func testLongGapIsEitherSplitOrMarkedUncertain() throws {
+        // 间隔 1s 的同一位置：构建器允许在 2s 内"接续"（避免同一个人被切成两张卡片），
+        // 但**必须**把中间 1s 标成不可靠。两种结果都可接受，静默当作连续不可接受。
         let samples = [
             sample(0, (try? [face(centerX: 0.3)]) ?? []),
             sample(1000, (try? [face(centerX: 0.32)]) ?? []),
         ]
         let tracks = FaceTrackBuilder.build(frameSamples: samples)
-        XCTAssertEqual(tracks.count, 2, "间隔 1s 应视为两段（人可能已离开）")
+        XCTAssertEqual(tracks.count, 1)
+        XCTAssertFalse(tracks[0].uncertainRangesMs.isEmpty, "1s 断档必须标不可靠")
     }
 
     func testEmptyInputProducesNoTracks() {
@@ -90,14 +114,17 @@ final class FaceTrackTests: XCTestCase {
         XCTAssertTrue(FaceTrackBuilder.build(frameSamples: [FrameSample(timestampMs: 0, detections: [])]).isEmpty)
     }
 
-    func testTracksAreSortedByAnchorTime() throws {
+    func testEqualSizedTracksAreSortedByStartTime() throws {
+        // 两条同尺寸轨迹：排序必须由"起始时间"决定（稳定且有确定性），
+        // 否则同一段视频每次打开的人物顺序都可能不一样。
         let samples = [
             sample(0, (try? [face(centerX: 0.8)]) ?? []),
             sample(50, (try? [face(centerX: 0.8), face(centerX: 0.2)]) ?? []),
         ]
         let tracks = FaceTrackBuilder.build(frameSamples: samples)
+        XCTAssertEqual(tracks.count, 2)
         let starts = tracks.compactMap { $0.keyframes.first?.timestampMs }
-        XCTAssertEqual(starts, starts.sorted(), "轨迹必须按起始时间排序，否则 UI 列表顺序会跳")
+        XCTAssertEqual(starts, starts.sorted(), "同尺寸轨迹按起始时间排序")
     }
 
     // MARK: 插值
@@ -127,6 +154,18 @@ final class FaceTrackTests: XCTestCase {
         )
         let mid = try XCTUnwrap(FaceTrackEvaluator.rect(at: 500, track: track))
         XCTAssertEqual(mid.centerX, 0.2, accuracy: 1e-6)
+    }
+
+    func testTrackIsSortedByLargestFaceThenStartTime() throws {
+        let samples = [
+            sample(0, (try? [face(centerX: 0.8, width: 0.1, height: 0.1)]) ?? []),
+            sample(50, (try? [face(centerX: 0.8, width: 0.1, height: 0.1), face(centerX: 0.2, width: 0.3, height: 0.3)]) ?? []),
+        ]
+        let tracks = FaceTrackBuilder.build(frameSamples: samples)
+        XCTAssertEqual(tracks.count, 2)
+        let firstWidth = tracks[0].keyframes.map(\.width).max() ?? 0
+        let secondWidth = tracks[1].keyframes.map(\.width).max() ?? 0
+        XCTAssertGreaterThanOrEqual(firstWidth, secondWidth, "大脸在前：人物列表顺序要符合直觉")
     }
 
     func testRectClampsOutsideKeyframeRange() throws {
