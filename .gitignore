@@ -44,8 +44,8 @@ __pycache__/
 *.pyc
 .venv/
 
-# Large / private media (fixtures use generated synthetic samples + manifest only)
-fixtures/media/
+# Large / private media (合成样本见 fixtures/README.md，可重建；真机样本永不入库)
+fixtures/generated/
 fixtures/local/
 *.heic
 *.HEIC

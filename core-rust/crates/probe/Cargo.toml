@@ -1,0 +1,14 @@
+[package]
+name = "avatarpin-probe"
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+license.workspace = true
+description = "动态照片统一探测：standard Motion Photo 1.0 / legacy MicroVideo / 双文件配对"
+
+[dependencies]
+avatarpin-common = { path = "../common" }
+avatarpin-xmp = { path = "../xmp" }
+avatarpin-jpeg = { path = "../jpeg" }
+avatarpin-isobmff = { path = "../isobmff" }
+

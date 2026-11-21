@@ -1,0 +1,8 @@
+[package]
+name = "avatarpin-common"
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+license.workspace = true
+description = "AvatarPin 格式核心共享类型（探测结果、格式家族、错误）"
+

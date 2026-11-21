@@ -1,0 +1,113 @@
+{
+  "schemaVersion": 1,
+  "generatedBy": "fixtures/tools/make_fixtures.py",
+  "note": "合成样本不含真实人脸/隐私；真机样本仅在 deviceSamples 中匿名登记，媒体不进仓库。",
+  "samples": [
+    {
+      "id": "standard-3s-audio",
+      "file": "media/standard-3s-audio.jpg",
+      "bytes": 2290,
+      "sha256": "71cb49a6ee4d4c306daa7ef26cfc6c9ce06f17fca800c8005d7bf6b3bad19ba8",
+      "mime": "image/jpeg",
+      "width": 320,
+      "height": 240,
+      "privacy": "synthetic",
+      "generator": "fixtures/tools/make_fixtures.py",
+      "expected": {
+        "motionPhoto": true,
+        "family": "standardMotionPhoto",
+        "durationMs": 3000,
+        "hasAudio": true,
+        "presentationUs": 500000,
+        "coverMs": 500
+      }
+    },
+    {
+      "id": "standard-3s-silent",
+      "file": "media/standard-3s-silent.jpg",
+      "bytes": 1930,
+      "sha256": "3c09c95604a9279691fb178179eb79ce3f2bdd3d224908eb8b722d26aa2a5dca",
+      "mime": "image/jpeg",
+      "width": 320,
+      "height": 240,
+      "privacy": "synthetic",
+      "generator": "fixtures/tools/make_fixtures.py",
+      "expected": {
+        "motionPhoto": true,
+        "family": "standardMotionPhoto",
+        "durationMs": 3000,
+        "hasAudio": false,
+        "presentationUs": 500000,
+        "coverMs": 500
+      }
+    },
+    {
+      "id": "standard-no-timestamp",
+      "file": "media/standard-no-timestamp.jpg",
+      "bytes": 2239,
+      "sha256": "59efbe1bfb171b8eb9bea65c1511e2f50a727bb57198d80dfb68102e3c315096",
+      "mime": "image/jpeg",
+      "width": 320,
+      "height": 240,
+      "privacy": "synthetic",
+      "generator": "fixtures/tools/make_fixtures.py",
+      "expected": {
+        "motionPhoto": true,
+        "family": "standardMotionPhoto",
+        "durationMs": 2000,
+        "hasAudio": true,
+        "presentationUs": null,
+        "coverMs": 1000
+      }
+    },
+    {
+      "id": "legacy-microvideo",
+      "file": "media/legacy-microvideo.jpg",
+      "bytes": 1621,
+      "sha256": "f0ff7f300ae87bdd27edde35a0e95fcc87be86009ff7ac62f5c27996fccc01cd",
+      "mime": "image/jpeg",
+      "width": 64,
+      "height": 48,
+      "privacy": "synthetic",
+      "generator": "fixtures/tools/make_fixtures.py",
+      "expected": {
+        "motionPhoto": true,
+        "family": "legacyMotionPhoto",
+        "durationMs": 1500,
+        "hasAudio": true,
+        "presentationUs": 900000,
+        "coverMs": 900
+      }
+    },
+    {
+      "id": "plain-photo",
+      "file": "media/plain-photo.jpg",
+      "bytes": 101,
+      "sha256": "c98955efb06913e49a1de6fc5c4683eea370aff734e34ff37b586093d1cf39b2",
+      "mime": "image/jpeg",
+      "width": 64,
+      "height": 48,
+      "privacy": "synthetic",
+      "generator": "fixtures/tools/make_fixtures.py",
+      "expected": {
+        "motionPhoto": false
+      }
+    },
+    {
+      "id": "corrupt-length",
+      "file": "media/corrupt-length.jpg",
+      "bytes": 2290,
+      "sha256": "c0e3ee4998e5611fa36960a1e830de3092334419d9d31af4f3bcbe97c3650456",
+      "mime": "image/jpeg",
+      "width": 320,
+      "height": 240,
+      "privacy": "synthetic",
+      "generator": "fixtures/tools/make_fixtures.py",
+      "expected": {
+        "motionPhoto": "error",
+        "expectedError": "length mismatch"
+      }
+    }
+  ],
+  "deviceSamples": []
+}

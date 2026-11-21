@@ -1,0 +1,8 @@
+[package]
+name = "avatarpin-jpeg"
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+license.workspace = true
+description = "JPEG 段遍历：APP1 XMP 提取、EOI 定位、尾部内嵌视频边界"
+

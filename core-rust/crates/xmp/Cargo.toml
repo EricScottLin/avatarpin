@@ -1,0 +1,8 @@
+[package]
+name = "avatarpin-xmp"
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+license.workspace = true
+description = "最小 XMP 解析：RDF/Description 属性，支持命名空间前缀与 XML 实体"
+

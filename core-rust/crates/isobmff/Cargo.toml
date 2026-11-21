@@ -1,0 +1,8 @@
+[package]
+name = "avatarpin-isobmff"
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+license.workspace = true
+description = "ISO BMFF / QuickTime 顶层 box 与 mvhd/tkhd 基本读取"
+
