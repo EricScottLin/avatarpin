@@ -116,9 +116,47 @@
 6. **HDR / 10-bit / Dolby Vision**：在真机端到端验证前一律标注"不支持或将降级"；导出走 8-bit SDR 路径。
 7. **APK 体积**：bundled ML Kit 让 debug APK 约 98 MB；release 会开启 R8 收缩，但仍需按 ABI 拆分 App Bundle 才能瘦身（未做，属发布阶段事项）。
 
-## 7. 下一步（按优先级）
+## 7. 仓库与协作流程（GitHub）
+
+仓库：<https://github.com/EricScottLin/avatarpin>（Public，MIT）。中文文档 + 英文标识符。
+
+| 环节 | 落地 |
+| --- | --- |
+| 分支保护 | `main` 必须走 PR、必须 `CI 通过`、要求线性历史、禁 force push / 删除分支 |
+| 合并方式 | 仅 squash（PR 合并后自动删分支），`main` 历史保持一条线 |
+| CI | 6 个独立 job（契约 / Web / 样本 / Rust / Android / iOS 静态校验）+ `CI 通过` 汇总 |
+| Issue | bug / 功能建议 / **真机验收记录** 三个模板；标签分 `type/` `area/` `status/` `priority/` |
+| PR | 模板要求「验证证据」+「六条红线自查」；没有证据不合并 |
+| 安全 | 私密漏洞通道、漏洞告警与自动安全更新已开；只声明 `ACCESS_MEDIA_LOCATION` 权限 |
+
+### 已合并的 PR（流程证据）
+
+| PR | 内容 | CI |
+| --- | --- | --- |
+| [#2](https://github.com/EricScottLin/avatarpin/pull/2) | 修 Android CI：`setup-android` 卡许可证交互 → 改用 runner 预装 SDK；action 升 v5 | 全绿后合并 |
+| [#12](https://github.com/EricScottLin/avatarpin/pull/12) | iOS 静态校验脚本的变异测试（9 类缺陷），并修掉脚本漏检的一处闸门 | 全绿后合并 |
+| [#13](https://github.com/EricScottLin/avatarpin/pull/13) | Android 头像本地持久化（内容寻址 / 原子写入 / ref 白名单）+ 11 项单测 | 全绿后合并 |
+| [#15](https://github.com/EricScottLin/avatarpin/pull/15) | iOS 真实应用图标 + 图标静态校验（含第 10 类变异） | 全绿后合并 |
+
+### Issue 台账（当前）
+
+| # | 主题 | 状态 |
+| --- | --- | --- |
+| [#4](https://github.com/EricScottLin/avatarpin/issues/4) | 动态照片导出只按封面帧位置，逐帧跟随未接入 | 待做（需先定 ADR） |
+| [#5](https://github.com/EricScottLin/avatarpin/issues/5) | iOS 首次在 macOS 编译并跑通 XCTest | 阻塞：需 macOS |
+| [#7](https://github.com/EricScottLin/avatarpin/issues/7) | Rust 交叉编译到 Android/iOS 静态库未验证 | 待做 |
+| [#9](https://github.com/EricScottLin/avatarpin/issues/9) | clippy 目前非阻断 | 待做 |
+| [#10](https://github.com/EricScottLin/avatarpin/issues/10) | 真机验收跟踪（0 个 verified） | 阻塞：需实机 |
+| [#11](https://github.com/EricScottLin/avatarpin/issues/11) | 用 Swift Linux 工具链做语法检查 | 待做 |
+| [#14](https://github.com/EricScottLin/avatarpin/issues/14) | 工程文件尚未保存/读取 | 待做 |
+
+> 已关闭：#1（CI 失败）、#3（头像内存态）、#6（脚本变异测试）、#8（AppIcon 缺失）——都在对应 PR 合并后关闭。
+
+## 8. 下一步（按优先级）
 
 1. 拿到真机后执行 [真机验收清单](DEVICE_TEST_CHECKLIST.md)，填写 `docs/reports/{IOS,ANDROID}_DEVICE_REPORT.md`。
 2. 在 mac 上执行 `xcodebuild test`，把 iOS 从静态校验推进到真实构建测试。
 3. Android：动态照片逐帧轨迹驱动（`MotionFaceTracker` → 导出时按关键帧合成每一帧），目前导出使用封面帧位置。
 4. 发布准备：ABI 拆分、R8 规则核对、隐私政策文本定稿。
+5. 协作流程：随代码增长补齐 issue 模板里的复现样本约定、release 流程（tag + 变更日志 + APK/TestFlight 产物），
+   以及把 macOS runner 上的 iOS 编译接进 CI（依赖 issue #5）。
