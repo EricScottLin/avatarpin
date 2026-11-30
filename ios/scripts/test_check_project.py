@@ -57,6 +57,8 @@ class Mutation:
     expect: str
     # 该变异的做法是删除整个文件（old/new 仅用于确认删的是预期的那一个）
     delete_after_patch: bool = False
+    # 删除时不需要核对内容（用于删除二进制文件，如 AppIcon PNG）
+    delete_exact_file: bool = False
 
 
 MUTATIONS: list[Mutation] = [
@@ -120,6 +122,15 @@ MUTATIONS: list[Mutation] = [
         delete_after_patch=True,
     ),
     Mutation(
+        name="AppIcon 只有 Contents.json 声明、图片文件缺失",
+        target="ios/AvatarPin/Resources/Assets.xcassets/AppIcon.appiconset/AppIcon-1024.png",
+        old="",  # 该变异是删文件，old 不用
+        new="",
+        expect="AppIcon 文件存在",
+        delete_after_patch=True,
+        delete_exact_file=True,
+    ),
+    Mutation(
         name="去掉“缺头像素材必须拒绝导出”的闸门",
         target="ios/AvatarPin/Media/LivePhotoExporter.swift",
         old='''        // 0) 前置检查：缺头像素材时直接失败。绝不能把"灰色占位圆"写进成品。
@@ -165,9 +176,10 @@ def apply_mutation(root: Path, mutation: Mutation, verbose: bool) -> str | None:
 
     if getattr(mutation, "delete_after_patch", False):
         # 该变异的做法就是删文件，old/new 只是用来确认"删的是预期的那一个"。
-        text = path.read_text(encoding="utf-8")
-        if text.count(mutation.old) != 1:
-            return f"{mutation.target} 里找不到唯一的目标文本（变异已失效，请同步更新清单）"
+        if not getattr(mutation, "delete_exact_file", False):
+            text = path.read_text(encoding="utf-8")
+            if text.count(mutation.old) != 1:
+                return f"{mutation.target} 里找不到唯一的目标文本（变异已失效，请同步更新清单）"
         path.unlink()
         if verbose:
             print(f"    已删除 {mutation.target}")

@@ -78,7 +78,7 @@ ios/
 │  │  └─ EditorViewModel.swift            # @MainActor 状态与手势
 │  ├─ UI/EditorView.swift                 # SwiftUI 主界面
 │  ├─ Info.plist                          # 相册权限文案（中文）
-│  └─ Resources/Assets.xcassets/          # AppIcon（占位）、AccentColor
+│  └─ Resources/Assets.xcassets/          # AppIcon（1024 图由 tools/make_icon.py 生成）、AccentColor
 ├─ AvatarPinTests/                        # 6 个 XCTest 文件，86 个用例
 │  ├─ ProjectSchemaTests.swift            # 直接读 contracts/examples 做往返
 │  ├─ AvatarGeometryTests.swift
@@ -104,7 +104,7 @@ python3 ios/scripts/check_project.py            # 通过时只打印一行 proje
 python3 ios/scripts/check_project.py --verbose  # 逐项打印
 ```
 
-它只依赖 Python 3 标准库（含 `plistlib`），会做 380+ 项检查，失败时以非零状态退出并列出问题：
+它只依赖 Python 3 标准库（含 `plistlib`、`struct`），会做 400+ 项检查，失败时以非零状态退出并列出问题：
 
 1. **工程结构**：解析 `project.pbxproj`（自带的 OpenStep plist 解析器，不是正则），
    校验 `objectVersion`、section 齐备、UUID 唯一、**所有引用都指向存在的对象**、
@@ -142,12 +142,12 @@ python3 ios/scripts/check_project.py --verbose  # 逐项打印
 **变异测试**：把 `ios/` 与 `contracts/` 复制到临时目录，逐类注入真实缺陷，断言脚本必须报错：
 
 ```bash
-python3 ios/scripts/test_check_project.py            # 期望：变异检出 9/9，PASS
+python3 ios/scripts/test_check_project.py            # 期望：变异检出 10/10，PASS
 ```
 
-当前覆盖 9 类缺陷：模型多声明 schema 没有的 key、直径上限被放宽、枚举缺值、
+当前覆盖 10 类缺陷：模型多声明 schema 没有的 key、直径上限被放宽、枚举缺值、
 `forbiddenKeys` 漏项、pbxproj 悬空引用、源码出现 `URLSession`、能力被标成 `verified`、
-测试文件被删、缺素材闸门被移除。
+测试文件被删、AppIcon 图片缺失、缺素材闸门被移除。
 
 这个测试抓到过一个真实盲点：脚本原本只检查"文件里出现过 `missingAvatarImages`"，
 删掉实况导出的那道闸门后仍会通过（静态导出的同名字符串还在）。现在改成分别统计两道闸门。
@@ -226,7 +226,7 @@ xcodebuild -project AvatarPin.xcodeproj -scheme AvatarPin \
 - `AvatarGeometry` 固定支持 `shape = circle`（`original` 已在契约里预留，UI 暂未开放）。
 - 标准 Motion Photo（Android 侧）在 iOS 上只按静态图处理，导出为静态 JPEG；
   跨端工程互转被明确列为 `blocked`，UI 不提供入口。
-- AppIcon 只有 `Contents.json` 占位，没有真实 1024 图；上架前需要补齐。
+- AppIcon 由 `tools/make_icon.py` 生成（1024×1024、RGB 无 alpha，与 Android 自适应图标同一套视觉）；改配色时两端要一起改。
 - 没有 UI 测试 target（`UITests`），交互回归靠人工。
 - 界面文案目前是中文硬编码，未做 `Localizable.strings` / String Catalog。
 
