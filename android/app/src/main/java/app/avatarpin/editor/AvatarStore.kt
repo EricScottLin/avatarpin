@@ -1,14 +1,12 @@
 package app.avatarpin.editor
 
 import android.graphics.Bitmap
-import android.graphics.BitmapFactory
 import android.graphics.Canvas
 import android.graphics.Color
 import android.graphics.Paint
 import android.graphics.RectF
 import android.graphics.Typeface
 import app.avatarpin.render.AvatarCompositor
-import java.io.ByteArrayOutputStream
 import java.util.Locale
 import kotlin.math.abs
 import kotlin.math.max
@@ -225,29 +223,6 @@ object AvatarPickerRenderer {
             )
         }
         return bitmap
-    }
-
-    /** 头像 PNG 编解码（持久化到应用私有目录）。 */
-    fun encodePng(image: AvatarCompositor.RgbaImage): ByteArray {
-        val bitmap = app.avatarpin.media.ImageCodec.toBitmap(image)
-        return try {
-            ByteArrayOutputStream().use { stream ->
-                bitmap.compress(Bitmap.CompressFormat.PNG, 100, stream)
-                stream.toByteArray()
-            }
-        } finally {
-            bitmap.recycle()
-        }
-    }
-
-    fun decodePng(bytes: ByteArray): AvatarCompositor.RgbaImage {
-        val bitmap = BitmapFactory.decodeByteArray(bytes, 0, bytes.size)
-            ?: throw IllegalArgumentException("头像素材损坏")
-        return try {
-            app.avatarpin.media.ImageCodec.fromBitmap(bitmap)
-        } finally {
-            bitmap.recycle()
-        }
     }
 }
 

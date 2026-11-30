@@ -4,6 +4,7 @@ import android.app.Application
 import androidx.lifecycle.AndroidViewModel
 import androidx.lifecycle.viewModelScope
 import android.net.Uri
+import app.avatarpin.editor.AvatarRepository
 import app.avatarpin.editor.AvatarStore
 import app.avatarpin.editor.EditorCore
 import app.avatarpin.editor.EditorSession
@@ -62,6 +63,17 @@ data class EditorUiState(
  * UI 只拿到不可变快照。[EditorSession] 是同步阻塞 API，所以直接 `withContext` 包住。
  */
 class EditorViewModel(application: Application) : AndroidViewModel(application) {
+
+    /**
+     * 头像素材的本地仓库（应用私有目录 `files/avatars`）。
+     *
+     * 落盘的意义：`avatarRef` 是内容寻址的不透明引用，只有图片还在磁盘上，
+     * 「重新打开工程」才可能把引用解析回同一张图。写失败不能当成无事发生——
+     * 用户会以为头像保存住了，重启后却发现没了。
+     */
+    private val avatarRepository: AvatarRepository by lazy {
+        AvatarRepository.inAppFilesDir(getApplication<Application>().filesDir)
+    }
 
     private val session = EditorSession(application)
     private val _state = MutableStateFlow(EditorUiState())
@@ -177,8 +189,19 @@ class EditorViewModel(application: Application) : AndroidViewModel(application) 
                 ),
             )
         }
+        // 先落盘再更新 UI：写不进去要让用户知道，而不是"看起来贴上了、重启就没了"。
+        val persisted = runCatching { avatarRepository.put(avatar, ref) }
         _state.update { it.copy(avatars = it.avatars + (ref to avatar), avatarOrder = it.avatarOrder + ref) }
-        _state.update { it.copy(toast = "已贴到「" + personLabel(person) + "」") }
+        _state.update { current ->
+            if (persisted.isSuccess) {
+                current.copy(toast = "已贴到「" + personLabel(person) + "」")
+            } else {
+                current.copy(
+                    toast = "已贴到「" + personLabel(person) + "」，但头像没能保存到本地",
+                    warnings = current.warnings + "头像素材无法写入本地存储：重启应用后需要重新选择头像",
+                )
+            }
+        }
     }
 
     /** 给选中的人套用已有头像（头像栏点选）。 */

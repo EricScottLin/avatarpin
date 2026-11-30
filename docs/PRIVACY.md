@@ -52,9 +52,13 @@ Android 有单测逐条尝试 7 种泄漏键，全部必须抛错。
 
 | 端 | 头像存储 | 导出 | 代码位置 |
 | --- | --- | --- | --- |
-| Android | **仅内存**（当前版本）：编辑会话结束即丢弃，不落盘（`encodePng`/`decodePng` 已就绪，接目录即可） | MediaStore 新建行（`DCIM/AvatarPin`，`IS_PENDING` 先占位后发布） | `editor/AvatarStore.kt`、`media/MediaStoreWriter.kt` |
+| Android | 应用私有目录 `files/avatars/<local-ref>.png`（重绘为无元数据 PNG；原子写入；ref 白名单防路径穿越） | MediaStore 新建行（`DCIM/AvatarPin`，`IS_PENDING` 先占位后发布） | `editor/AvatarStore.kt`、`media/MediaStoreWriter.kt` |
 | iOS | 应用沙盒 `Application Support/Avatars`，重绘为无元数据 PNG | `PHAssetCreationRequest` 新建资源 | `Editor/AvatarStore.swift`、`Media/PhotoLibraryService.swift` |
 | Web 演示 | 只在内存/IndexedDB 内，不上传 | 浏览器下载 PNG | `web/src/` |
+
+Android 的头像仓库（`editor/AvatarRepository.kt`）只接受自己产生的
+`local-<16 位小写十六进制>` 引用：含 `/`、`..`、绝对路径的 ref 一律拒绝，
+因此即使工程文件被手工改过，也无法借 `avatarRef` 读到沙盒外的文件。
 
 两端都只在**导入时**使用照片的 EXIF 方向信息（用于得到"已应用方向"的画布尺寸），
 不读取、不保留 GPS；导出不写回 GPS 字段。
