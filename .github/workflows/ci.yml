@@ -1,0 +1,198 @@
+name: CI
+
+# 每次 push 到 main 和每个 PR 都跑全量闸门。
+# 设计原则：**每个平台独立成一个 job**，失败时一眼看出是契约、Android、iOS 还是 Rust 的问题，
+# 而不是等一个巨型 job 跑到一半才红。最后一个 `CI 通过` 汇总 job 是分支保护的唯一必需检查。
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+# 同一分支连续推送时取消旧的一次，省 runner 分钟数也省等待时间。
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+env:
+  NODE_VERSION: '22'
+
+jobs:
+  contracts:
+    name: 共享契约（schema / 能力矩阵）
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: ${{ env.NODE_VERSION }}
+      - name: 契约测试
+        working-directory: contracts
+        run: node --test tests/*.test.mjs
+      - name: 能力矩阵一致
+        run: node contracts/validate.mjs --capabilities
+      - name: 示例工程文件全部合法
+        run: node contracts/validate.mjs contracts/examples/*.json
+      - name: 非法工程文件必须被拒绝（反向校验）
+        run: |
+          set -euo pipefail
+          tmp=$(mktemp -d)
+          # 多一个 schema 未声明的字段 → 必须非零退出。
+          # 只断言“合法文件能过”是不够的：校验器如果真的恒真，这条会把它抓出来。
+          node --input-type=module -e "
+            import fs from 'node:fs';
+            const p = JSON.parse(fs.readFileSync('contracts/examples/still-photo.AvatarPinProject.json', 'utf8'));
+            p.sneakyField = 1;
+            fs.writeFileSync('$tmp/bad.json', JSON.stringify(p));
+          "
+          if node contracts/validate.mjs "$tmp/bad.json"; then
+            echo "::error::校验器接受了含未知字段的工程文件（additionalProperties:false 未生效）"
+            exit 1
+          fi
+          echo "✓ 未知字段被正确拒绝"
+
+  web:
+    name: Web 演示（几何 / 渲染 / 导出）
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: ${{ env.NODE_VERSION }}
+      # web/ 没有第三方依赖（纯标准库），因此不需要 npm ci。
+      - name: 单元测试
+        working-directory: web
+        run: npm test
+
+  fixtures:
+    name: 测试样本 manifest
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: ${{ env.NODE_VERSION }}
+      - name: 校验 manifest（字段齐全、无隐私字段、sha256 匹配）
+        run: node fixtures/tools/verify_manifest.mjs fixtures/manifest.json
+
+  rust:
+    name: Rust 格式核心
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: dtolnay/rust-toolchain@stable
+        with:
+          components: clippy
+      - uses: Swatinem/rust-cache@v2
+        with:
+          workspaces: core-rust
+      - name: 单元测试
+        working-directory: core-rust
+        run: cargo test --workspace --locked
+      - name: 与 fixtures 交叉校验（结论必须与 Android 侧一致）
+        working-directory: core-rust
+        run: cargo run --quiet --locked --example verify_fixtures -- ../fixtures/manifest.json
+      - name: 格式检查
+        working-directory: core-rust
+        run: cargo fmt --check
+      # clippy 暂时只出报告不阻断：本机工具链没装 clippy，无法在提交前验证，
+      # 贸然设成阻断会让 main 长期变红。等 issue #（clippy 门禁）清完债务后再改成阻断。
+      - name: Clippy（当前非阻断）
+        working-directory: core-rust
+        continue-on-error: true
+        run: cargo clippy --workspace --all-targets --locked
+
+  android:
+    name: Android（JVM 单测 / 构建 / lint）
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '17'
+      - uses: android-actions/setup-android@v3
+      - uses: gradle/actions/setup-gradle@v4
+      - name: JVM 单元测试（无需设备）
+        working-directory: android
+        run: ./gradlew :app:testDebugUnitTest --no-daemon --stacktrace
+      - name: 构建 debug APK
+        working-directory: android
+        run: ./gradlew :app:assembleDebug --no-daemon
+      - name: Lint（abortOnError）
+        working-directory: android
+        run: ./gradlew :app:lintDebug --no-daemon
+      - name: 隐私闸门（最终 APK 的权限）
+        run: |
+          set -euo pipefail
+          apk=android/app/build/outputs/apk/debug/app-debug.apk
+          aapt2=$(ls "$ANDROID_HOME"/build-tools/*/aapt2 | tail -1)
+          echo "使用 $aapt2 检查 $apk"
+          perms=$("$aapt2" dump permissions "$apk")
+          echo "$perms"
+          # 完全离线的承诺必须在**产物**上成立：ML Kit 的 AAR 会声明 INTERNET，
+          # 仓库里用 tools:node="remove" 撤掉，这里对真正打出来的 APK 再确认一次。
+          for bad in android.permission.INTERNET android.permission.ACCESS_NETWORK_STATE \
+                     com.google.android.gms.permission.AD_ID; do
+            if echo "$perms" | grep -q "name='$bad'"; then
+              echo "::error::APK 声明了 $bad，违背“完全离线 / 无广告”的隐私承诺"
+              exit 1
+            fi
+          done
+          echo "✓ APK 未声明联网或广告权限"
+      - name: 上传测试报告
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: android-test-reports
+          path: |
+            android/app/build/reports/tests/
+            android/app/build/reports/lint-results-debug.html
+          if-no-files-found: ignore
+          retention-days: 14
+      - name: 上传 debug APK
+        if: success()
+        uses: actions/upload-artifact@v4
+        with:
+          name: avatarpin-debug-apk
+          path: android/app/build/outputs/apk/debug/app-debug.apk
+          if-no-files-found: warn
+          retention-days: 14
+
+  ios-static:
+    name: iOS 工程静态校验
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      # 没有 macOS runner 的情况下，这是 iOS 侧唯一能自动化的闸门：
+      # 解析 pbxproj、校验 scheme/target/文件引用，并与 contracts 逐条比对。
+      # 它**不能**替代 xcodebuild：能证明结构正确、契约一致，不能证明类型检查通过。
+      - name: 静态校验（工程结构 + 契约一致性）
+        run: python3 ios/scripts/check_project.py --verbose
+
+  ci:
+    name: CI 通过
+    # 分支保护只需要这一个 required check：它把各平台的结论汇总成单一信号。
+    if: always()
+    needs: [contracts, web, fixtures, rust, android, ios-static]
+    runs-on: ubuntu-latest
+    steps:
+      - name: 汇总各 job 结果
+        env:
+          NEEDS: ${{ toJSON(needs) }}
+        run: |
+          echo "$NEEDS"
+          failed=0
+          for job in contracts web fixtures rust android ios-static; do
+            result=$(python3 -c "import json,os; print(json.loads(os.environ['NEEDS'])['$job']['result'])")
+            echo "$job: $result"
+            if [ "$result" != "success" ]; then
+              echo "::error::job $job 结果为 $result"
+              failed=1
+            fi
+          done
+          exit $failed
