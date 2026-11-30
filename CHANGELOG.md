@@ -15,6 +15,8 @@
 - 建立 GitHub 仓库与正式项目流程（CI、issue/PR 模板、行为准则、安全策略）。
 - `ci.yml`：契约 / Web / 样本 / Rust / Android / iOS 静态校验六个独立 job + `CI 通过` 汇总门禁。
 - Gradle wrapper（8.14.3），使 Android 构建在任意机器与 CI 上可复现。
+- 应用图标：iOS 补上真实的 1024×1024 无 alpha 图标，与 Android 自适应图标同一套视觉
+  （深色底 + 橙色圆环 + 人物剪影）；`tools/make_icon.py` 可重新生成。
 - Android 头像本地持久化：`AvatarRepository` 把头像以 `files/avatars/<local-ref>.png` 落到应用私有目录
   （内容寻址、原子写入、只接受自己产生的 ref，防路径穿越）；写入失败会在界面上提示而不是静默丢头像。
 
@@ -26,6 +28,8 @@
 
 - iOS 静态校验脚本的盲点：原本只检查"文件里出现过 `missingAvatarImages`"，删掉实况导出的
   缺素材闸门后仍会通过。现在分别统计实况导出与静态导出两道闸门。
+- iOS 静态校验新增 AppIcon 检查（尺寸 1024×1024、无透明通道、Contents.json 引用的文件必须存在），
+  变异测试同步补一项（删掉图标文件必须被检出）。
 - CI 的 Android job 不再使用 `android-actions/setup-android`（它在 runner 上覆盖 cmdline-tools
   后卡在许可证交互，退出码 1），改为断言 runner 自带 SDK；相关 action 升到 v5。
 

@@ -34,6 +34,7 @@ from __future__ import annotations
 import json
 import plistlib
 import re
+import struct
 import sys
 from pathlib import Path
 
@@ -427,6 +428,7 @@ REQUIRED_FILES = [
     "AvatarPin/UI/EditorView.swift",
     "AvatarPin/Resources/Assets.xcassets/Contents.json",
     "AvatarPin/Resources/Assets.xcassets/AppIcon.appiconset/Contents.json",
+    "AvatarPin/Resources/Assets.xcassets/AppIcon.appiconset/AppIcon-1024.png",
     "AvatarPin/Resources/Assets.xcassets/AccentColor.colorset/Contents.json",
     "AvatarPinTests/ProjectSchemaTests.swift",
     "AvatarPinTests/AvatarGeometryTests.swift",
@@ -440,6 +442,40 @@ REQUIRED_FILES = [
     "README.md",
 ]
 
+
+def check_app_icon() -> None:
+    """AppIcon 必须是真实可用的 1024×1024 PNG，且**不能有 alpha**。
+
+    这里只读 PNG 头的 IHDR（标准库 struct 即可），不引入 Pillow：
+    App Store 会拒绝带透明通道的图标，系统自己负责圆角裁切；
+    同时 `Contents.json` 引用的文件名必须真实存在，否则 Xcode 会静默用空白图标。
+    """
+    print("\n[图标] AppIcon")
+    contents_path = APP_DIR / "Resources" / "Assets.xcassets" / "AppIcon.appiconset" / "Contents.json"
+    contents = json.loads(read(contents_path))
+    images = contents.get("images", [])
+    check("AppIcon 恰好声明一项（Xcode 16 单尺寸 1024）", len(images) == 1, f"实际 {len(images)} 项")
+    if not images:
+        return
+    entry = images[0]
+    filename = entry.get("filename")
+    check("AppIcon 的 Contents.json 含 filename", bool(filename), "缺少 filename（Xcode 会用空白图标）")
+    if not filename:
+        return
+    icon_path = contents_path.parent / filename
+    check(f"AppIcon 文件存在：{filename}", icon_path.is_file(), "Contents.json 引用了不存在的图标文件")
+    if not icon_path.is_file():
+        return
+    data = icon_path.read_bytes()
+    check("AppIcon 是 PNG", data.startswith(b"\x89PNG\r\n\x1a\n"), "图标不是 PNG")
+    if not data.startswith(b"\x89PNG\r\n\x1a\n"):
+        return
+    width, height = struct.unpack(">II", data[16:24])
+    color_type = data[25]  # IHDR: bit depth(24) color type(25)
+    check(f"AppIcon 尺寸为 1024×1024", (width, height) == (1024, 1024), f"实际 {width}×{height}")
+    # 0=灰度 2=RGB 3=调色板 4=灰度+alpha 6=RGBA
+    check("AppIcon 不含透明通道", color_type not in (4, 6), f"PNG color type={color_type}（App Store 会拒绝带 alpha 的图标）")
+    check("AppIcon 不是空白图（文件过小说明没画东西）", len(data) > 1024, f"文件仅 {len(data)} 字节")
 
 def check_layout() -> None:
     print("[2/7] 源码目录与必备文件")
@@ -1016,6 +1052,7 @@ def main() -> int:
     pbx = check_pbxproj()
     print()
     check_layout()
+    check_app_icon()
     print()
     check_scheme(pbx)
     print()
