@@ -1,5 +1,11 @@
 # 头像贴 / AvatarPin
 
+[![CI](https://github.com/EricScottLin/avatarpin/actions/workflows/ci.yml/badge.svg)](https://github.com/EricScottLin/avatarpin/actions/workflows/ci.yml)
+[![License: MIT](https://img.shields.io/badge/License-MIT-yellow.svg)](LICENSE)
+[![Platform](https://img.shields.io/badge/platform-Android%20%7C%20iOS%20%7C%20Web-2ea44f)](#平台能力现状)
+[![Offline](https://img.shields.io/badge/network-none-critical)](docs/PRIVACY.md)
+[![Status](https://img.shields.io/badge/status-0.1.0--pre--release-orange)](CHANGELOG.md)
+
 > 给合照补上熟悉的头像。
 
 **头像贴（AvatarPin）**是一款离线、无账号的本地照片贴纸编辑器：用户可以把任意图片贴到照片上，自由拖动、缩放、旋转和分层；核心特色是**识别人物 → 逐一分配头像 → 自动定位覆盖**，并把结果另存为新的照片或动态照片（iPhone Live Photo / Android Motion Photo），原件永不修改。
@@ -16,17 +22,21 @@
 ## 仓库结构
 
 ```text
-avatar-pin/
-  README.md
-  docs/            # 需求原文、格式研究、开发计划、验收报告、真机测试清单、契约文档
-  contracts/       # 共享的 AvatarPinProject.json 协议 + 导出能力矩阵 + 校验工具
+avatarpin/
+  .github/         # CI 工作流、issue/PR 模板、CODEOWNERS
+  docs/            # 需求原文、格式研究、开发计划、验收标准、真机清单、ADR、报告模板
+  contracts/       # 共享的 AvatarPinProject.json 协议 + 导出能力矩阵 + 零依赖校验器
   web/             # 浏览器端可运行演示（本地合成/预览/导出，端到端验证"位置与预览一致"）
   android/         # Kotlin + Jetpack Compose，Photo Picker / MediaStore / MediaCodec / MediaMuxer
   ios/             # SwiftUI + PhotoKit + Vision + PHLivePhotoEditingContext（Xcode 工程）
-  core-rust/       # 格式核心：XMP / JPEG 段 / ISOBMFF 解析，双端复用（iOS/Android 通过静态库接入）
-  fixtures/        # 获授权的测试素材及其匿名 manifest（仓库内只放合成样本）
+  core-rust/       # 格式核心：XMP / JPEG 段 / ISOBMFF 解析，双端复用（静态库接入待验证）
+  fixtures/        # 合成测试素材及其匿名 manifest（真机样本永不入库）
   screenshots/     # 界面截图与导出结果
 ```
+
+关键文件：`contracts/avatarpin-project.schema.json`（唯一权威协议）·
+`docs/PLAN.md`（进度真相）· `docs/ACCEPTANCE.md`（什么叫"支持"）·
+`CHANGELOG.md` · `CONTRIBUTING.md` · `SECURITY.md`
 
 ## 现在到哪一步了（一句话版）
 
@@ -75,10 +85,13 @@ npm run serve     # http://127.0.0.1:5173  浏览器打开，选择演示素材�
 
 ```bash
 cd android
-gradle :app:testDebugUnitTest --offline   # 135 项 JVM 单测（无需设备）
-gradle :app:assembleDebug --offline       # 需要 Android SDK（ANDROID_HOME）；产出 debug APK
-gradle :app:lintDebug --offline           # lint 开启 abortOnError
+./gradlew :app:testDebugUnitTest   # 135 项 JVM 单测（无需设备）
+./gradlew :app:assembleDebug       # 需要 Android SDK（ANDROID_HOME）；产出 debug APK
+./gradlew :app:lintDebug           # lint 开启 abortOnError
 ```
+
+需要 JDK 17 与 Android SDK（compileSdk 35 / minSdk 29）。仓库自带 Gradle wrapper 8.14.3，
+首次运行会下载依赖。
 
 ### iOS
 
@@ -133,3 +146,33 @@ cargo build --release --target aarch64-linux-android # Android arm64 静态库�
 * [Android 说明](android/README.md)
 * [iOS 说明](ios/README.md)
 * [Rust 核心说明](core-rust/README.md)
+* [变更日志](CHANGELOG.md)
+
+## 开发流程
+
+这是一个按正式项目管理仓库：改动走 **issue → 分支 → PR → CI → 合并**。
+
+| 环节 | 约定 |
+| --- | --- |
+| Issue | 用模板开：bug / 功能建议 / **真机验收记录**（唯一的 `verified` 入口） |
+| 分支 | `feat/` `fix/` `docs/` `test/` `ci/` 前缀，从 `main` 切出 |
+| 提交 | [Conventional Commits](https://www.conventionalcommits.org/zh-hans/)，scope 用 `contracts`/`web`/`android`/`ios`/`rust`/`docs`/`ci` |
+| PR | 必须填"验证证据"与"红线自查"；`CI 通过` 绿灯才合并（squash merge） |
+| 能力状态 | 没有真机报告不得标 `verified`，由 `ExportCapabilitiesTest` 自动守着 |
+
+CI 分六个独立 job（契约 / Web / 样本 / Rust / Android / iOS 静态校验），
+最后汇总成单个 `CI 通过` 检查项作为分支保护条件。
+**注意**：iOS job 只做静态校验——`check_project.py` 能证明工程结构与契约一致，
+**不能**证明能过类型检查；真正的编译与 XCTest 必须在 macOS 上跑。
+
+## 参与贡献
+
+见 [CONTRIBUTING.md](CONTRIBUTING.md)（含本地跑全部闸门的命令）与 [CODE_OF_CONDUCT.md](CODE_OF_CONDUCT.md)。
+安全问题请走 [SECURITY.md](SECURITY.md) 的私密通道，不要开公开 issue。
+
+## 许可证
+
+[MIT](LICENSE) © 2026 EricScottLin
+
+> 设计与实现独立完成，未复用任何 GPL-3.0-or-later 项目的代码、资源或样本；
+> 厂商私有格式只做公开线索的独立实现与合成样本验证。

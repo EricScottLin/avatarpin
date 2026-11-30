@@ -5,18 +5,19 @@ Kotlin + Jetpack Compose，最小权限、完全离线。MVP 目标：**标准 M
 
 ## 构建与测试
 
-需要 JDK 17、Android SDK（compileSdk 35）。本仓库开发机用 Gradle 8.14.3（`/opt/gradle/bin`）、
-Android SDK 在 `/opt/android-sdk`。
+需要 JDK 17、Android SDK（compileSdk 35、minSdk 29）。仓库自带 Gradle wrapper（8.14.3），
+不需要预先安装 Gradle；`local.properties` 里的 `sdk.dir` 由本机/CI 各自设置（已被 gitignore）。
 
 ```bash
 export JAVA_HOME=/usr/lib/jvm/java-17-openjdk-amd64
-export ANDROID_HOME=/opt/android-sdk
-gradle :app:testDebugUnitTest --offline     # 135 项 JVM 单测（无需设备）
-gradle :app:assembleDebug --offline         # 产出 app/build/outputs/apk/debug/app-debug.apk
-gradle :app:lintDebug --offline             # abortOnError = true，必须零 error
+export ANDROID_HOME=/opt/android-sdk            # 或写入 android/local.properties 的 sdk.dir
+./gradlew :app:testDebugUnitTest               # 135 项 JVM 单测（无需设备）
+./gradlew :app:assembleDebug                   # 产出 app/build/outputs/apk/debug/app-debug.apk
+./gradlew :app:lintDebug                       # abortOnError = true，必须零 error
 ```
 
-> 若依赖未进本地缓存，去掉 `--offline` 跑一次即可（本机已验证 `assembleDebug` 可产出 APK）。
+> 首次运行会下载 Gradle 发行版与依赖（需要网络）；之后可加 `--offline` 离线跑。
+> CI 上用完全相同的三条命令（见 `.github/workflows/ci.yml`）。
 
 ## 代码结构
 
