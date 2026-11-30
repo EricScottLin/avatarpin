@@ -41,7 +41,11 @@ fn main() -> ExitCode {
                 );
             }
             Err(e) => {
-                println!("{{\"file\":{},\"error\":{}}}", quote(&path), quote(&e.to_string()));
+                println!(
+                    "{{\"file\":{},\"error\":{}}}",
+                    quote(&path),
+                    quote(&e.to_string())
+                );
                 failed = true;
             }
         }

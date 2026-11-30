@@ -202,9 +202,13 @@ pub(crate) mod testutil {
             out.extend_from_slice(payload);
         }
         // 一个尺寸极小的 SOF0、SOS，然后扫描数据
-        out.extend_from_slice(&[0xFF, 0xC0, 0x00, 0x11, 0x08, 0x00, 0x10, 0x00, 0x10, 0x03,
-            0x01, 0x11, 0x00, 0x02, 0x11, 0x01, 0x03, 0x11, 0x01]);
-        out.extend_from_slice(&[0xFF, 0xDA, 0x00, 0x0C, 0x03, 0x01, 0x00, 0x02, 0x11, 0x03, 0x11, 0x00, 0x3F, 0x00]);
+        out.extend_from_slice(&[
+            0xFF, 0xC0, 0x00, 0x11, 0x08, 0x00, 0x10, 0x00, 0x10, 0x03, 0x01, 0x11, 0x00, 0x02,
+            0x11, 0x01, 0x03, 0x11, 0x01,
+        ]);
+        out.extend_from_slice(&[
+            0xFF, 0xDA, 0x00, 0x0C, 0x03, 0x01, 0x00, 0x02, 0x11, 0x03, 0x11, 0x00, 0x3F, 0x00,
+        ]);
         // 扫描数据：包含 0xFF00 填充，确保定位逻辑正确
         out.extend_from_slice(&[0x12, 0x34, 0xFF, 0x00, 0x56, 0x78]);
         out.extend_from_slice(&[0xFF, 0xD9]);
@@ -255,10 +259,15 @@ mod tests {
 
     #[test]
     fn extracts_xmp_from_app1_only() {
-        let jpeg = make_jpeg(&[(0xE0, b"JFIF\0".to_vec()), (0xE1, make_xmp_app1(XMP))], &[]);
+        let jpeg = make_jpeg(
+            &[(0xE0, b"JFIF\0".to_vec()), (0xE1, make_xmp_app1(XMP))],
+            &[],
+        );
         let payloads = extract_xmp_payloads(&jpeg);
         assert_eq!(payloads.len(), 1);
-        assert!(std::str::from_utf8(payloads[0]).unwrap().contains("MotionPhoto"));
+        assert!(std::str::from_utf8(payloads[0])
+            .unwrap()
+            .contains("MotionPhoto"));
     }
 
     #[test]
@@ -289,11 +298,16 @@ mod tests {
     #[test]
     fn multiple_app1_segments_keep_order() {
         let jpeg = make_jpeg(
-            &[(0xE1, make_xmp_app1(XMP)), (0xE1, make_xmp_app1("<x:xmpmeta xmlns:x='adobe:ns:meta/'/>"))],
+            &[
+                (0xE1, make_xmp_app1(XMP)),
+                (0xE1, make_xmp_app1("<x:xmpmeta xmlns:x='adobe:ns:meta/'/>")),
+            ],
             &[],
         );
         let payloads = extract_xmp_payloads(&jpeg);
         assert_eq!(payloads.len(), 2);
-        assert!(std::str::from_utf8(payloads[0]).unwrap().contains("MotionPhoto"));
+        assert!(std::str::from_utf8(payloads[0])
+            .unwrap()
+            .contains("MotionPhoto"));
     }
 }

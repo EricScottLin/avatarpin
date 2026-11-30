@@ -64,7 +64,10 @@ impl ContainerItem {
 
     /// 是否为动态视频段。
     pub fn is_video(&self) -> bool {
-        matches!(self.semantic.as_deref(), Some("MotionPhoto") | Some("Video"))
+        matches!(
+            self.semantic.as_deref(),
+            Some("MotionPhoto") | Some("Video")
+        )
     }
 }
 
@@ -211,7 +214,8 @@ pub fn parse_str(text: &str) -> XmpInfo {
                                 }
                             }
                         }
-                        if in_directory > 0 && (name.contains(":Directory") || name == "Directory") {
+                        if in_directory > 0 && (name.contains(":Directory") || name == "Directory")
+                        {
                             in_directory -= 1;
                         }
                         if item_depth.is_some() {
@@ -246,10 +250,15 @@ pub fn parse_str(text: &str) -> XmpInfo {
                 }
                 // 记录命名空间
                 for (k, v) in &scope {
-                    info.namespaces.entry(k.clone()).or_insert_with(|| v.clone());
+                    info.namespaces
+                        .entry(k.clone())
+                        .or_insert_with(|| v.clone());
                 }
                 let el_name = name.as_str();
-                if el_name == "rdf:Description" || el_name.ends_with(":Description") || el_name == "Description" {
+                if el_name == "rdf:Description"
+                    || el_name.ends_with(":Description")
+                    || el_name == "Description"
+                {
                     info.has_rdf_description = true;
                 }
                 let in_item = item_depth.is_some();
@@ -271,12 +280,17 @@ pub fn parse_str(text: &str) -> XmpInfo {
                     info.properties.push(prop);
                 }
                 // 目录 / 条目状态机
-                if !in_item && (el_name.contains("Directory") && !el_name.contains("Container:Item")) {
+                if !in_item
+                    && (el_name.contains("Directory") && !el_name.contains("Container:Item"))
+                {
                     info.has_container_directory = true;
                     if !self_closing {
                         in_directory += 1;
                     }
-                } else if in_directory > 0 && (el_name == "rdf:li" || el_name == "li") && !self_closing {
+                } else if in_directory > 0
+                    && (el_name == "rdf:li" || el_name == "li")
+                    && !self_closing
+                {
                     item_depth = Some(stack.len());
                     current_item = Some(ContainerItem::default());
                 }
@@ -431,7 +445,10 @@ pub fn decode_entities(input: &str) -> String {
                     "quot" => Some('"'),
                     "apos" => Some('\''),
                     _ => {
-                        if let Some(hex) = entity.strip_prefix("#x").or_else(|| entity.strip_prefix("#X")) {
+                        if let Some(hex) = entity
+                            .strip_prefix("#x")
+                            .or_else(|| entity.strip_prefix("#X"))
+                        {
                             u32::from_str_radix(hex, 16).ok().and_then(char::from_u32)
                         } else if let Some(dec) = entity.strip_prefix('#') {
                             dec.parse::<u32>().ok().and_then(char::from_u32)
@@ -536,12 +553,18 @@ mod tests {
         let x = parse(xmp.as_bytes()).unwrap();
         assert!(x.is_standard_motion_photo());
         assert_eq!(x.presentation_timestamp_us(), Some(0));
-        assert_eq!(x.namespaces.get("zzz").map(String::as_str), Some(NS_GOOGLE_CAMERA));
+        assert_eq!(
+            x.namespaces.get("zzz").map(String::as_str),
+            Some(NS_GOOGLE_CAMERA)
+        );
     }
 
     #[test]
     fn decodes_xml_entities_and_quotes() {
-        assert_eq!(decode_entities("a &amp; b &lt;c&gt; &quot;d&quot; &apos;e&apos;"), "a & b <c> \"d\" 'e'");
+        assert_eq!(
+            decode_entities("a &amp; b &lt;c&gt; &quot;d&quot; &apos;e&apos;"),
+            "a & b <c> \"d\" 'e'"
+        );
         assert_eq!(decode_entities("&#x4F60;&#22909;"), "你好");
         let xmp = r#"<x:xmpmeta xmlns:x="adobe:ns:meta/"><rdf:RDF xmlns:rdf="http://www.w3.org/1999/02/22-rdf-syntax-ns#">
         <rdf:Description xmlns:GCamera="http://ns.google.com/photos/1.0/camera/" GCamera:MotionPhoto='1' GCamera:Note="x &amp; y"/>

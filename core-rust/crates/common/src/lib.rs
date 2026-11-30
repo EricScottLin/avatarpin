@@ -83,7 +83,9 @@ impl CapabilityStatus {
     pub fn is_available(&self) -> bool {
         matches!(
             self,
-            CapabilityStatus::Verified | CapabilityStatus::CodeReady | CapabilityStatus::Experimental
+            CapabilityStatus::Verified
+                | CapabilityStatus::CodeReady
+                | CapabilityStatus::Experimental
         )
     }
 }
@@ -152,7 +154,9 @@ impl core::fmt::Display for ProbeError {
         match self {
             ProbeError::Empty => write!(f, "empty file"),
             ProbeError::UnsupportedContainer(c) => write!(f, "unsupported container: {c}"),
-            ProbeError::BadContainerDirectory => write!(f, "malformed Motion Photo container directory"),
+            ProbeError::BadContainerDirectory => {
+                write!(f, "malformed Motion Photo container directory")
+            }
             ProbeError::LengthMismatch { declared, actual } => {
                 write!(f, "declared length {declared} != actual {actual}")
             }
@@ -192,7 +196,10 @@ mod tests {
         assert!(FormatFamily::StandardMotionPhoto.is_motion_photo());
         assert!(FormatFamily::LegacyMotionPhoto.is_motion_photo());
         assert!(!FormatFamily::StillImage.is_motion_photo());
-        assert!(!FormatFamily::PairedFiles.is_motion_photo(), "双文件不是单文件动态照片");
+        assert!(
+            !FormatFamily::PairedFiles.is_motion_photo(),
+            "双文件不是单文件动态照片"
+        );
     }
 
     #[test]
@@ -205,8 +212,13 @@ mod tests {
 
     #[test]
     fn errors_are_user_explainable() {
-        let e = ProbeError::LengthMismatch { declared: 10, actual: 20 };
+        let e = ProbeError::LengthMismatch {
+            declared: 10,
+            actual: 20,
+        };
         assert!(e.to_string().contains("10"));
-        assert!(ProbeError::BadContainerDirectory.to_string().contains("container"));
+        assert!(ProbeError::BadContainerDirectory
+            .to_string()
+            .contains("container"));
     }
 }

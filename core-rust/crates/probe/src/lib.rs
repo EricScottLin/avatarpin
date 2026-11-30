@@ -67,7 +67,11 @@ pub struct MotionBundle {
 
 impl MotionBundle {
     pub fn total_bytes(&self) -> u64 {
-        self.video.range.end().max(self.primary.end() + self.padding.length) + self.trailing_unclaimed
+        self.video
+            .range
+            .end()
+            .max(self.primary.end() + self.padding.length)
+            + self.trailing_unclaimed
     }
 
     /// 动态照片总时长（毫秒）。
@@ -101,7 +105,9 @@ pub fn probe_with(data: &[u8], _options: ProbeOptions) -> Result<Option<MotionBu
         ImageContainer::Heic | ImageContainer::Avif | ImageContainer::Png => {
             // HEIC/AVIF 的动态照片（mpvd box）明确标为不支持：返回 Err 以便 UI 明确提示。
             if isobmff::has_mpvd_box(data) {
-                return Err(ProbeError::UnsupportedContainer("heic/avif motion photo (mpvd)"));
+                return Err(ProbeError::UnsupportedContainer(
+                    "heic/avif motion photo (mpvd)",
+                ));
             }
             Ok(None)
         }
@@ -351,10 +357,13 @@ pub fn cover_ms(duration_ms: Option<u64>, presentation_us: Option<u64>) -> u64 {
 
 /// 校验声明长度与真实布局是否自洽（供打包后自检）。
 pub fn validate_layout(bundle: &MotionBundle, actual_total: u64) -> Result<(), ProbeError> {
-    let end = bundle
-        .primary
-        .end()
-        .max(bundle.video.range.end().max(bundle.primary.end() + bundle.padding.length));
+    let end = bundle.primary.end().max(
+        bundle
+            .video
+            .range
+            .end()
+            .max(bundle.primary.end() + bundle.padding.length),
+    );
     if end + bundle.trailing_unclaimed != actual_total {
         return Err(ProbeError::LengthMismatch {
             declared: end + bundle.trailing_unclaimed,
@@ -392,7 +401,10 @@ mod testutil {
             let trak = make_box(b"trak", &make_box(b"mdia", &make_box(b"hdlr", &hdlr)));
             moov_payload.extend_from_slice(&trak);
         }
-        let mut out = make_box(b"ftyp", &[b'm', b'p', b'4', b'2', 0, 0, 0, 0, b'i', b's', b'o', b'm']);
+        let mut out = make_box(
+            b"ftyp",
+            &[b'm', b'p', b'4', b'2', 0, 0, 0, 0, b'i', b's', b'o', b'm'],
+        );
         out.extend_from_slice(&make_box(b"moov", &moov_payload));
         out.extend_from_slice(&make_box(b"mdat", &[0xAA; 64]));
         out
@@ -408,10 +420,12 @@ mod testutil {
             out.extend_from_slice(payload);
         }
         out.extend_from_slice(&[
-            0xFF, 0xC0, 0x00, 0x11, 0x08, 0x00, 0x10, 0x00, 0x10, 0x03, 0x01, 0x11, 0x00, 0x02, 0x11, 0x01, 0x03, 0x11,
-            0x01,
+            0xFF, 0xC0, 0x00, 0x11, 0x08, 0x00, 0x10, 0x00, 0x10, 0x03, 0x01, 0x11, 0x00, 0x02,
+            0x11, 0x01, 0x03, 0x11, 0x01,
         ]);
-        out.extend_from_slice(&[0xFF, 0xDA, 0x00, 0x0C, 0x03, 0x01, 0x00, 0x02, 0x11, 0x03, 0x11, 0x00, 0x3F, 0x00]);
+        out.extend_from_slice(&[
+            0xFF, 0xDA, 0x00, 0x0C, 0x03, 0x01, 0x00, 0x02, 0x11, 0x03, 0x11, 0x00, 0x3F, 0x00,
+        ]);
         out.extend_from_slice(&[0x12, 0x34, 0xFF, 0x00, 0x56, 0x78]);
         out.extend_from_slice(&[0xFF, 0xD9]);
         out.extend_from_slice(trailing);
@@ -474,7 +488,11 @@ mod tests {
         let padding = xmp_len_placeholder - xmp_overhead;
         let app1 = testutil::make_xmp_app1(&format!("{xml}{}", " ".repeat(padding)));
         let jpeg = testutil::make_jpeg(&[(0xE1, app1)], &[]);
-        assert_eq!(jpeg.len() as u64, primary_len, "placeholder must make layout predictable");
+        assert_eq!(
+            jpeg.len() as u64,
+            primary_len,
+            "placeholder must make layout predictable"
+        );
         let mut out = jpeg;
         out.extend_from_slice(&video);
         out
@@ -501,7 +519,9 @@ mod tests {
     #[test]
     fn detects_standard_motion_photo_with_audio() {
         let data = build_standard(90000, 270000, true, Some(480_000), None);
-        let bundle = probe_motion_photo(&data).unwrap().expect("should be motion photo");
+        let bundle = probe_motion_photo(&data)
+            .unwrap()
+            .expect("should be motion photo");
         assert_eq!(bundle.family, FormatFamily::StandardMotionPhoto);
         assert_eq!(bundle.image_container, ImageContainer::Jpeg);
         assert_eq!(bundle.primary.offset, 0);
@@ -530,7 +550,10 @@ mod tests {
         // 截断视频：声明长度 > 实际布局
         data.truncate(data.len() - 100);
         let err = probe_motion_photo(&data).unwrap_err();
-        assert!(matches!(err, ProbeError::LengthMismatch { .. }), "got {err:?}");
+        assert!(
+            matches!(err, ProbeError::LengthMismatch { .. }),
+            "got {err:?}"
+        );
     }
 
     #[test]
@@ -538,7 +561,10 @@ mod tests {
         let mut data = build_standard(90000, 90000, false, None, None);
         data.extend_from_slice(&[0u8; 16]);
         let err = probe_motion_photo(&data).unwrap_err();
-        assert!(matches!(err, ProbeError::LengthMismatch { .. }), "got {err:?}");
+        assert!(
+            matches!(err, ProbeError::LengthMismatch { .. }),
+            "got {err:?}"
+        );
     }
 
     #[test]
@@ -567,23 +593,42 @@ mod tests {
     fn malformed_container_directory_is_rejected() {
         // 把第一项（主图）的语义改成未知：容器目录不再以 Primary/Length=0 开头
         let data = build_standard(90000, 90000, false, None, None);
-        let patched = patch_lexical(&data, b"Item:Semantic=\"Primary\"", b"Item:Semantic=\"Unknown\"");
+        let patched = patch_lexical(
+            &data,
+            b"Item:Semantic=\"Primary\"",
+            b"Item:Semantic=\"Unknown\"",
+        );
         let err = probe_motion_photo(&patched).unwrap_err();
-        assert!(matches!(err, ProbeError::BadContainerDirectory | ProbeError::BadVideo(_)), "got {err:?}");
+        assert!(
+            matches!(
+                err,
+                ProbeError::BadContainerDirectory | ProbeError::BadVideo(_)
+            ),
+            "got {err:?}"
+        );
     }
 
     #[test]
     fn heic_with_mpvd_is_reported_as_unsupported() {
-        let mut data = testutil::make_box(b"ftyp", &[b'h', b'e', b'i', b'c', 0, 0, 0, 0, b'm', b'i', b'f', b'1']);
+        let mut data = testutil::make_box(
+            b"ftyp",
+            &[b'h', b'e', b'i', b'c', 0, 0, 0, 0, b'm', b'i', b'f', b'1'],
+        );
         data.extend_from_slice(&testutil::make_box(b"mpvd", &[0u8; 8]));
         let err = probe_motion_photo(&data).unwrap_err();
-        assert!(matches!(err, ProbeError::UnsupportedContainer(_)), "got {err:?}");
+        assert!(
+            matches!(err, ProbeError::UnsupportedContainer(_)),
+            "got {err:?}"
+        );
     }
 
     #[test]
     fn empty_and_garbage_inputs() {
         assert_eq!(probe_motion_photo(&[]), Err(ProbeError::Empty));
-        assert!(matches!(probe_motion_photo(b"hello world"), Err(ProbeError::UnsupportedContainer(_))));
+        assert!(matches!(
+            probe_motion_photo(b"hello world"),
+            Err(ProbeError::UnsupportedContainer(_))
+        ));
         assert!(probe_motion_photo(&[0xFF, 0xD8, 0xFF]).is_err());
     }
 
@@ -609,8 +654,14 @@ mod tests {
     #[test]
     fn format_family_vocabulary_matches_contracts() {
         // 与 contracts/export-capabilities.json 中的 family 一致
-        assert_eq!(FormatFamily::StandardMotionPhoto.as_str(), "standardMotionPhoto");
-        assert_eq!(FormatFamily::LegacyMotionPhoto.as_str(), "legacyMotionPhoto");
+        assert_eq!(
+            FormatFamily::StandardMotionPhoto.as_str(),
+            "standardMotionPhoto"
+        );
+        assert_eq!(
+            FormatFamily::LegacyMotionPhoto.as_str(),
+            "legacyMotionPhoto"
+        );
         assert_eq!(FormatFamily::AppleLivePhoto.as_str(), "appleLivePhoto");
         assert_eq!(FormatFamily::PairedFiles.as_str(), "pairedFiles");
         assert_eq!(FormatFamily::VendorUnknown.as_str(), "vendorUnknown");

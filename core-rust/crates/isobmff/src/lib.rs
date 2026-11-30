@@ -99,7 +99,9 @@ pub fn looks_like_isobmff(data: &[u8]) -> bool {
 
 /// `ftyp` 主品牌（例如 `isom`、`mp42`、`qt  `）。
 pub fn major_brand(data: &[u8]) -> Option<String> {
-    let ftyp = top_level_boxes(data).into_iter().find(|b| &b.kind == b"ftyp")?;
+    let ftyp = top_level_boxes(data)
+        .into_iter()
+        .find(|b| &b.kind == b"ftyp")?;
     let (s, e) = ftyp.data_range();
     if e - s < 4 {
         return None;
@@ -126,9 +128,13 @@ impl MovieHeader {
 
 /// 读取 `moov/mvhd`。
 pub fn movie_header(data: &[u8]) -> Option<MovieHeader> {
-    let moov = top_level_boxes(data).into_iter().find(|b| &b.kind == b"moov")?;
+    let moov = top_level_boxes(data)
+        .into_iter()
+        .find(|b| &b.kind == b"moov")?;
     let (ms, me) = moov.data_range();
-    let mvhd = iterate(data, ms, me).into_iter().find(|b| &b.kind == b"mvhd")?;
+    let mvhd = iterate(data, ms, me)
+        .into_iter()
+        .find(|b| &b.kind == b"mvhd")?;
     let (s, e) = mvhd.data_range();
     if e - s < 20 {
         return None;
@@ -138,7 +144,10 @@ pub fn movie_header(data: &[u8]) -> Option<MovieHeader> {
         0 => {
             let timescale = u32::from_be_bytes(data[s + 12..s + 16].try_into().ok()?);
             let duration = u32::from_be_bytes(data[s + 16..s + 20].try_into().ok()?) as u64;
-            Some(MovieHeader { timescale, duration })
+            Some(MovieHeader {
+                timescale,
+                duration,
+            })
         }
         1 => {
             if e - s < 32 {
@@ -146,7 +155,10 @@ pub fn movie_header(data: &[u8]) -> Option<MovieHeader> {
             }
             let timescale = u32::from_be_bytes(data[s + 20..s + 24].try_into().ok()?);
             let duration = u64::from_be_bytes(data[s + 24..s + 32].try_into().ok()?);
-            Some(MovieHeader { timescale, duration })
+            Some(MovieHeader {
+                timescale,
+                duration,
+            })
         }
         _ => None,
     }
@@ -154,18 +166,30 @@ pub fn movie_header(data: &[u8]) -> Option<MovieHeader> {
 
 /// 轨道处理器类型（`hdlr` 的 handler_type）：`vide` / `soun` / `meta` …
 pub fn track_handlers(data: &[u8]) -> Vec<String> {
-    let Some(moov) = top_level_boxes(data).into_iter().find(|b| &b.kind == b"moov") else {
+    let Some(moov) = top_level_boxes(data)
+        .into_iter()
+        .find(|b| &b.kind == b"moov")
+    else {
         return Vec::new();
     };
     let (ms, me) = moov.data_range();
     let mut out = Vec::new();
-    for trak in iterate(data, ms, me).into_iter().filter(|b| &b.kind == b"trak") {
+    for trak in iterate(data, ms, me)
+        .into_iter()
+        .filter(|b| &b.kind == b"trak")
+    {
         let (ts, te) = trak.data_range();
-        let Some(mdia) = iterate(data, ts, te).into_iter().find(|b| &b.kind == b"mdia") else {
+        let Some(mdia) = iterate(data, ts, te)
+            .into_iter()
+            .find(|b| &b.kind == b"mdia")
+        else {
             continue;
         };
         let (ds, de) = mdia.data_range();
-        let Some(hdlr) = iterate(data, ds, de).into_iter().find(|b| &b.kind == b"hdlr") else {
+        let Some(hdlr) = iterate(data, ds, de)
+            .into_iter()
+            .find(|b| &b.kind == b"hdlr")
+        else {
             continue;
         };
         let (s, e) = hdlr.data_range();
@@ -212,7 +236,10 @@ pub(crate) mod testutil {
             let trak = bx(b"trak", &bx(b"mdia", &bx(b"hdlr", &hdlr)));
             moov_payload.extend_from_slice(&trak);
         }
-        let mut out = bx(b"ftyp", &[b'm', b'p', b'4', b'2', 0, 0, 0, 0, b'i', b's', b'o', b'm']);
+        let mut out = bx(
+            b"ftyp",
+            &[b'm', b'p', b'4', b'2', 0, 0, 0, 0, b'i', b's', b'o', b'm'],
+        );
         out.extend_from_slice(&bx(b"moov", &moov_payload));
         out.extend_from_slice(&bx(b"mdat", &[0xAA; 64]));
         out
@@ -238,7 +265,10 @@ mod tests {
     fn detects_audio_track() {
         assert!(has_audio_track(&make_mp4(1000, 1000, &[b"vide", b"soun"])));
         assert!(!has_audio_track(&make_mp4(1000, 1000, &[b"vide"])));
-        assert_eq!(track_handlers(&make_mp4(1000, 1000, &[b"vide", b"soun"])), vec!["vide", "soun"]);
+        assert_eq!(
+            track_handlers(&make_mp4(1000, 1000, &[b"vide", b"soun"])),
+            vec!["vide", "soun"]
+        );
     }
 
     #[test]
@@ -280,11 +310,17 @@ mod tests {
 
     #[test]
     fn detects_mpvd_for_heic_motion_photo() {
-        let mut data = bx(b"ftyp", &[b'h', b'e', b'i', b'c', 0, 0, 0, 0, b'm', b'i', b'f', b'1']);
+        let mut data = bx(
+            b"ftyp",
+            &[b'h', b'e', b'i', b'c', 0, 0, 0, 0, b'm', b'i', b'f', b'1'],
+        );
         data.extend_from_slice(&bx(b"meta", &[]));
         data.extend_from_slice(&bx(b"mpvd", &[0u8; 16]));
         assert!(has_mpvd_box(&data));
-        assert!(looks_like_isobmff(&data) == false, "没有 moov 时不算可播放视频");
+        assert!(
+            looks_like_isobmff(&data) == false,
+            "没有 moov 时不算可播放视频"
+        );
     }
 
     #[test]
@@ -300,6 +336,10 @@ mod tests {
         out.extend_from_slice(&moov);
         let h = movie_header(&out).unwrap();
         assert_eq!(h.timescale, 600);
-        assert_eq!(h.duration_ms(), Some(2_000_000), "1200000/600 s = 2000 s = 2000000 ms");
+        assert_eq!(
+            h.duration_ms(),
+            Some(2_000_000),
+            "1200000/600 s = 2000 s = 2000000 ms"
+        );
     }
 }

@@ -40,20 +40,36 @@ fn run(manifest_path: &Path) -> Result<Vec<String>, String> {
         .parent()
         .ok_or("manifest has no parent dir")?
         .to_path_buf();
-    let samples = manifest.get("samples").and_then(Json::as_array).ok_or("manifest.samples missing")?;
+    let samples = manifest
+        .get("samples")
+        .and_then(Json::as_array)
+        .ok_or("manifest.samples missing")?;
     let mut failures = Vec::new();
     for sample in samples {
-        let id = sample.get("id").and_then(Json::as_str).unwrap_or("<unnamed>").to_string();
-        let file = sample.get("file").and_then(Json::as_str).ok_or("sample.file missing")?;
+        let id = sample
+            .get("id")
+            .and_then(Json::as_str)
+            .unwrap_or("<unnamed>")
+            .to_string();
+        let file = sample
+            .get("file")
+            .and_then(Json::as_str)
+            .ok_or("sample.file missing")?;
         let expected = sample.get("expected").ok_or("sample.expected missing")?;
         let path = fixtures_root.join(file);
         let data = std::fs::read(&path).map_err(|e| format!("read {path:?}: {e}"))?;
         if let Some(bytes) = sample.get("bytes").and_then(Json::as_u64) {
             if bytes != data.len() as u64 {
-                failures.push(format!("{id}: byte length {} != manifest {bytes}", data.len()));
+                failures.push(format!(
+                    "{id}: byte length {} != manifest {bytes}",
+                    data.len()
+                ));
             }
         }
-        let expects_error = expected.get("motionPhoto").map(|v| v.as_str() == Some("error")).unwrap_or(false);
+        let expects_error = expected
+            .get("motionPhoto")
+            .map(|v| v.as_str() == Some("error"))
+            .unwrap_or(false);
         match avatarpin_probe::probe_motion_photo(&data) {
             Ok(Some(bundle)) => {
                 if expects_error {
@@ -63,7 +79,10 @@ fn run(manifest_path: &Path) -> Result<Vec<String>, String> {
                 compare(&id, &bundle, expected, &mut failures);
             }
             Ok(None) => {
-                let wants_motion = expected.get("motionPhoto").and_then(Json::as_bool).unwrap_or(false);
+                let wants_motion = expected
+                    .get("motionPhoto")
+                    .and_then(Json::as_bool)
+                    .unwrap_or(false);
                 if wants_motion {
                     failures.push(format!("{id}: expected motion photo, got plain image"));
                 }
@@ -78,15 +97,26 @@ fn run(manifest_path: &Path) -> Result<Vec<String>, String> {
     Ok(failures)
 }
 
-fn compare(id: &str, bundle: &avatarpin_probe::MotionBundle, expected: &Json, failures: &mut Vec<String>) {
-    let wants_motion = expected.get("motionPhoto").and_then(Json::as_bool).unwrap_or(true);
+fn compare(
+    id: &str,
+    bundle: &avatarpin_probe::MotionBundle,
+    expected: &Json,
+    failures: &mut Vec<String>,
+) {
+    let wants_motion = expected
+        .get("motionPhoto")
+        .and_then(Json::as_bool)
+        .unwrap_or(true);
     if !wants_motion {
         failures.push(format!("{id}: expected plain image, got motion photo"));
         return;
     }
     if let Some(family) = expected.get("family").and_then(Json::as_str) {
         if bundle.family.as_str() != family {
-            failures.push(format!("{id}: family {} != {family}", bundle.family.as_str()));
+            failures.push(format!(
+                "{id}: family {} != {family}",
+                bundle.family.as_str()
+            ));
         }
     }
     if let Some(duration) = expected.get("durationMs").and_then(Json::as_u64) {
@@ -97,12 +127,18 @@ fn compare(id: &str, bundle: &avatarpin_probe::MotionBundle, expected: &Json, fa
     }
     if let Some(audio) = expected.get("hasAudio").and_then(Json::as_bool) {
         if bundle.video.has_audio != audio {
-            failures.push(format!("{id}: hasAudio {} != {audio}", bundle.video.has_audio));
+            failures.push(format!(
+                "{id}: hasAudio {} != {audio}",
+                bundle.video.has_audio
+            ));
         }
     }
     if let Some(cover) = expected.get("coverMs").and_then(Json::as_u64) {
         if bundle.cover.cover_ms != cover {
-            failures.push(format!("{id}: coverMs {} != {cover}", bundle.cover.cover_ms));
+            failures.push(format!(
+                "{id}: coverMs {} != {cover}",
+                bundle.cover.cover_ms
+            ));
         }
     }
     if let Some(us) = expected.get("presentationUs") {
@@ -127,7 +163,10 @@ enum Json {
 
 impl Json {
     fn parse(text: &str) -> Result<Json, String> {
-        let mut parser = Parser { bytes: text.as_bytes(), pos: 0 };
+        let mut parser = Parser {
+            bytes: text.as_bytes(),
+            pos: 0,
+        };
         let value = parser.value()?;
         parser.skip_ws();
         if parser.pos != parser.bytes.len() {
@@ -221,7 +260,9 @@ impl Parser<'_> {
             }
         }
         let text = std::str::from_utf8(&self.bytes[start..self.pos]).map_err(|e| e.to_string())?;
-        text.parse::<f64>().map(Json::Number).map_err(|e| format!("bad number {text}: {e}"))
+        text.parse::<f64>()
+            .map(Json::Number)
+            .map_err(|e| format!("bad number {text}: {e}"))
     }
 
     fn string(&mut self) -> Result<String, String> {
@@ -257,8 +298,9 @@ impl Parser<'_> {
                                 .bytes
                                 .get(self.pos..self.pos + 4)
                                 .ok_or("bad \\u escape")?;
-                            let code = u32::from_str_radix(std::str::from_utf8(hex).unwrap_or(""), 16)
-                                .map_err(|e| e.to_string())?;
+                            let code =
+                                u32::from_str_radix(std::str::from_utf8(hex).unwrap_or(""), 16)
+                                    .map_err(|e| e.to_string())?;
                             self.pos += 4;
                             out.push(char::from_u32(code).unwrap_or('\u{FFFD}'));
                         }
@@ -275,7 +317,8 @@ impl Parser<'_> {
                         self.pos += 1;
                     }
                     out.push_str(
-                        std::str::from_utf8(&self.bytes[start..self.pos]).map_err(|e| e.to_string())?,
+                        std::str::from_utf8(&self.bytes[start..self.pos])
+                            .map_err(|e| e.to_string())?,
                     );
                 }
             }
