@@ -25,8 +25,8 @@ jobs:
     name: 共享契约（schema / 能力矩阵）
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v4
-      - uses: actions/setup-node@v4
+      - uses: actions/checkout@v5
+      - uses: actions/setup-node@v5
         with:
           node-version: ${{ env.NODE_VERSION }}
       - name: 契约测试
@@ -58,8 +58,8 @@ jobs:
     name: Web 演示（几何 / 渲染 / 导出）
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v4
-      - uses: actions/setup-node@v4
+      - uses: actions/checkout@v5
+      - uses: actions/setup-node@v5
         with:
           node-version: ${{ env.NODE_VERSION }}
       # web/ 没有第三方依赖（纯标准库），因此不需要 npm ci。
@@ -71,8 +71,8 @@ jobs:
     name: 测试样本 manifest
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v4
-      - uses: actions/setup-node@v4
+      - uses: actions/checkout@v5
+      - uses: actions/setup-node@v5
         with:
           node-version: ${{ env.NODE_VERSION }}
       - name: 校验 manifest（字段齐全、无隐私字段、sha256 匹配）
@@ -82,7 +82,7 @@ jobs:
     name: Rust 格式核心
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v5
       - uses: dtolnay/rust-toolchain@stable
         with:
           components: clippy
@@ -110,12 +110,24 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 45
     steps:
-      - uses: actions/checkout@v4
-      - uses: actions/setup-java@v4
+      - uses: actions/checkout@v5
+      - uses: actions/setup-java@v5
         with:
           distribution: temurin
           java-version: '17'
-      - uses: android-actions/setup-android@v3
+      # 不自带 setup-android：ubuntu runner 已预装 Android SDK（含已接受的许可证），
+      # 而 android-actions/setup-android 会尝试覆盖 cmdline-tools 并卡在 sdkmanager 的
+      # “Review licenses (y/N)” 交互上（实测退出码 1）。缺什么组件 AGP 会自行下载。
+      - name: 确认 Android SDK 可用
+        run: |
+          set -euo pipefail
+          echo "ANDROID_HOME=${ANDROID_HOME:-<unset>}"
+          echo "ANDROID_SDK_ROOT=${ANDROID_SDK_ROOT:-<unset>}"
+          sdk="${ANDROID_HOME:-${ANDROID_SDK_ROOT:-/usr/local/lib/android/sdk}}"
+          test -d "$sdk" || { echo "::error::找不到 Android SDK（$sdk）"; exit 1; }
+          echo "platforms:"; ls "$sdk/platforms" || true
+          echo "build-tools:"; ls "$sdk/build-tools" || true
+          echo "ANDROID_SDK_ROOT=$sdk" >> "$GITHUB_ENV"
       - uses: gradle/actions/setup-gradle@v4
       - name: JVM 单元测试（无需设备）
         working-directory: android
@@ -146,7 +158,7 @@ jobs:
           echo "✓ APK 未声明联网或广告权限"
       - name: 上传测试报告
         if: always()
-        uses: actions/upload-artifact@v4
+        uses: actions/upload-artifact@v5
         with:
           name: android-test-reports
           path: |
@@ -156,7 +168,7 @@ jobs:
           retention-days: 14
       - name: 上传 debug APK
         if: success()
-        uses: actions/upload-artifact@v4
+        uses: actions/upload-artifact@v5
         with:
           name: avatarpin-debug-apk
           path: android/app/build/outputs/apk/debug/app-debug.apk
@@ -167,7 +179,7 @@ jobs:
     name: iOS 工程静态校验
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v5
       # 没有 macOS runner 的情况下，这是 iOS 侧唯一能自动化的闸门：
       # 解析 pbxproj、校验 scheme/target/文件引用，并与 contracts 逐条比对。
       # 它**不能**替代 xcodebuild：能证明结构正确、契约一致，不能证明类型检查通过。
