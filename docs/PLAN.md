@@ -126,7 +126,7 @@
 | --- | --- |
 | 分支保护 | `main` 必须走 PR、必须 `CI 通过`、要求线性历史、禁 force push / 删除分支 |
 | 合并方式 | 仅 squash（PR 合并后自动删分支），`main` 历史保持一条线 |
-| CI | 6 个独立 job（契约 / Web / 样本 / Rust / Android / iOS 静态校验）+ `CI 通过` 汇总 |
+| CI | 7 个独立 job（契约 / Web / 样本 / Rust / Android / iOS 静态校验 / iOS Swift 语法解析）+ `CI 通过` 汇总 |
 | Issue | bug / 功能建议 / **真机验收记录** 三个模板；标签分 `type/` `area/` `status/` `priority/` |
 | PR | 模板要求「验证证据」+「六条红线自查」；没有证据不合并 |
 | 安全 | 私密漏洞通道、漏洞告警与自动安全更新已开；只声明 `ACCESS_MEDIA_LOCATION` 权限 |
@@ -141,6 +141,8 @@
 | [#15](https://github.com/EricScottLin/avatarpin/pull/15) | iOS 真实应用图标 + 图标静态校验（含第 10 类变异） | 全绿后合并 |
 | [#16](https://github.com/EricScottLin/avatarpin/pull/16) | `docs/PLAN.md` 记录 GitHub 流程与 PR 台账 | 全绿后合并 |
 | [#17](https://github.com/EricScottLin/avatarpin/pull/17) | Android「继续上次编辑」（源文件副本 + 工程 JSON 存档，10 项单测） | 全绿后合并 |
+| [#18](https://github.com/EricScottLin/avatarpin/pull/18) | PR 台账同步（#16/#17、关闭 #14） | 全绿后合并 |
+| [#19](https://github.com/EricScottLin/avatarpin/pull/19) | Swift Linux 语法解析门禁（`swiftc -parse`，新增独立 CI job） | 全绿后合并 |
 
 ### Issue 台账（当前）
 
@@ -151,10 +153,13 @@
 | [#7](https://github.com/EricScottLin/avatarpin/issues/7) | Rust 交叉编译到 Android/iOS 静态库未验证 | 待做 |
 | [#9](https://github.com/EricScottLin/avatarpin/issues/9) | clippy 目前非阻断 | 待做 |
 | [#10](https://github.com/EricScottLin/avatarpin/issues/10) | 真机验收跟踪（0 个 verified） | 阻塞：需实机 |
-| [#11](https://github.com/EricScottLin/avatarpin/issues/11) | 用 Swift Linux 工具链做语法检查 | 待做 |
 
-> 已关闭：#1（CI 失败）、#3（头像内存态）、#6（脚本变异测试）、#8（AppIcon 缺失）、#14（工程文件读写）
-> ——都在对应 PR 合并后关闭。
+> 已关闭：#1（CI 失败）、#3（头像内存态）、#6（脚本变异测试）、#8（AppIcon 缺失）、#11（Swift 语法检查）、
+> #14（工程文件读写）——都在对应 PR 合并后关闭。
+>
+> **当前总体状态**：自动化闸门全绿（契约 16 / Web 39 / Rust 40 / Android 156 / iOS 静态 404 项 +
+> 变异 10/10 + Swift 语法 30 文件）；**真机验收 0 项、iOS 未编译、Rust 交叉编译未验证**——
+> 这三件事分别卡在 issue #10、#5、#7，任何"能用"的结论都要等它们关掉。
 
 ## 8. 下一步（按优先级）
 
