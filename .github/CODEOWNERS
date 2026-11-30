@@ -1,0 +1,14 @@
+# CODEOWNERS
+#
+# 单维护者项目：默认由仓库所有者在合并前 review。
+# 未来接入更多维护者时，按目录拆分所有权即可（例如 iOS 负责人只 review ios/）。
+
+* @EricScottLin
+
+# 共享契约影响三端，任何改动都必须所有者过目
+/contracts/ @EricScottLin
+
+# 隐私与安全相关文档的改动需要额外审视
+/docs/PRIVACY.md @EricScottLin
+/docs/decisions/ @EricScottLin
+/.github/workflows/ @EricScottLin

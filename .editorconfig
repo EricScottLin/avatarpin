@@ -1,0 +1,33 @@
+# 编辑器配置：统一换行、缩进与字符集，避免跨平台 diff 噪音。
+# https://editorconfig.org
+root = true
+
+[*]
+charset = utf-8
+end_of_line = lf
+insert_final_newline = true
+trim_trailing_whitespace = true
+indent_style = space
+indent_size = 4
+
+[*.{json,yml,yaml,md,mjs,js,ts,html,css}]
+indent_size = 2
+
+[*.{kt,kts}]
+indent_size = 4
+
+[*.swift]
+indent_size = 4
+
+[*.rs]
+indent_size = 4
+
+[*.py]
+indent_size = 4
+
+[*.md]
+# Markdown 里行尾两个空格是换行语法，不能自动裁剪
+trim_trailing_whitespace = false
+
+[*.{png,jpg,jpeg,heic,mov,mp4,zip,jar,apk}]
+insert_final_newline = false

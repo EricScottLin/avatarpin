@@ -1,0 +1,90 @@
+name: "📱 真机验收记录"
+description: 在实体设备上执行 docs/DEVICE_TEST_CHECKLIST.md 并记录结果
+title: "[device] <平台> <机型> <系统版本>"
+labels: ["type/device-test", "status/needs-device"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        这是把能力从 `codeReady` 升级到 `verified` 的**唯一**入口。
+        规则见 [ADR-0006](../../docs/decisions/0006-honest-capability-status.md)：
+        没有机型 + 系统版本 + 相册版本 + 日期 + 输入/输出格式的记录，不得宣称"已验证"。
+
+  - type: dropdown
+    id: platform
+    attributes:
+      label: 平台
+      options:
+        - iOS
+        - Android
+    validations:
+      required: true
+
+  - type: input
+    id: device
+    attributes:
+      label: 设备
+      placeholder: "Pixel 8 / iPhone 15 Pro"
+    validations:
+      required: true
+
+  - type: input
+    id: os
+    attributes:
+      label: 系统版本
+      placeholder: "Android 15 (AP4A.xxxx) / iOS 18.1"
+    validations:
+      required: true
+
+  - type: input
+    id: gallery
+    attributes:
+      label: 相册应用与版本
+      placeholder: "Google Photos 7.12 / 系统相册（iOS 18.1）"
+    validations:
+      required: true
+
+  - type: input
+    id: commit
+    attributes:
+      label: 被测提交
+      placeholder: "git rev-parse --short HEAD 的结果"
+    validations:
+      required: true
+
+  - type: input
+    id: date
+    attributes:
+      label: 测试日期
+      placeholder: "2026-12-01"
+    validations:
+      required: true
+
+  - type: textarea
+    id: results
+    attributes:
+      label: 验收结果
+      description: |
+        逐条列出 A1–A13 / I1–I10（见 docs/DEVICE_TEST_CHECKLIST.md），标 ✅ / ❌ / 未测。
+        关键项：导出后相册是否识别为动态照片、长按能否播放、声音是否保留、封面与每帧头像位置是否一致。
+      placeholder: |
+        A7 动态照片导出：✅ 相册识别为动态照片、长按播放、有声音
+        A12 相册可见性：✅ Google Photos / 系统图库 / 文件管理器均可
+    validations:
+      required: true
+
+  - type: textarea
+    id: artifacts
+    attributes:
+      label: 证据
+      description: 截图/导出文件的元信息（`ffprobe`、`aapt2`、`mdls` 输出等）。**不要上传含真实人像的原件**。
+    validations:
+      required: false
+
+  - type: textarea
+    id: conclusion
+    attributes:
+      label: 结论
+      description: 哪些能力可以升级为 verified？哪些必须继续留在 codeReady？失败项已开 issue 吗？
+    validations:
+      required: true

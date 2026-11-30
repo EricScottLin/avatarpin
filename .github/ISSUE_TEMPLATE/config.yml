@@ -1,0 +1,11 @@
+blank_issues_enabled: false
+contact_links:
+  - name: 🔒 私密报告安全/隐私问题
+    url: https://github.com/EricScottLin/avatarpin/security/advisories/new
+    about: 导出文件泄露路径/位置/人脸特征、权限越界等问题请走私密渠道，不要开公开 issue。
+  - name: 📖 先读文档
+    url: https://github.com/EricScottLin/avatarpin/blob/main/docs/PLAN.md
+    about: 当前进度、已完成的闸门与已知限制都在这里，很多问题文档里已有答案。
+  - name: 💬 使用与构建问题
+    url: https://github.com/EricScottLin/avatarpin#快速开始
+    about: 构建失败、环境配置等问题请先看 README 的「快速开始」。
