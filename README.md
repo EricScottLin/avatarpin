@@ -162,6 +162,7 @@ cargo build --release --target aarch64-linux-android # Android arm64 静态库�
 
 CI 分六个独立 job（契约 / Web / 样本 / Rust / Android / iOS 静态校验），
 最后汇总成单个 `CI 通过` 检查项作为分支保护条件。
+已合并的 PR 与 issue 台账记录在 [开发计划 §7](docs/PLAN.md#7-仓库与协作流程github)。
 **注意**：iOS job 只做静态校验——`check_project.py` 能证明工程结构与契约一致，
 **不能**证明能过类型检查；真正的编译与 XCTest 必须在 macOS 上跑。
 
