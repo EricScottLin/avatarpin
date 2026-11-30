@@ -138,6 +138,8 @@
 | [#12](https://github.com/EricScottLin/avatarpin/pull/12) | iOS 静态校验脚本的变异测试（9 类缺陷），并修掉脚本漏检的一处闸门 | 全绿后合并 |
 | [#13](https://github.com/EricScottLin/avatarpin/pull/13) | Android 头像本地持久化（内容寻址 / 原子写入 / ref 白名单）+ 11 项单测 | 全绿后合并 |
 | [#15](https://github.com/EricScottLin/avatarpin/pull/15) | iOS 真实应用图标 + 图标静态校验（含第 10 类变异） | 全绿后合并 |
+| [#16](https://github.com/EricScottLin/avatarpin/pull/16) | `docs/PLAN.md` 记录 GitHub 流程与 PR 台账 | 全绿后合并 |
+| [#17](https://github.com/EricScottLin/avatarpin/pull/17) | Android「继续上次编辑」（源文件副本 + 工程 JSON 存档，10 项单测） | 全绿后合并 |
 
 ### Issue 台账（当前）
 
@@ -149,9 +151,9 @@
 | [#9](https://github.com/EricScottLin/avatarpin/issues/9) | clippy 目前非阻断 | 待做 |
 | [#10](https://github.com/EricScottLin/avatarpin/issues/10) | 真机验收跟踪（0 个 verified） | 阻塞：需实机 |
 | [#11](https://github.com/EricScottLin/avatarpin/issues/11) | 用 Swift Linux 工具链做语法检查 | 待做 |
-| [#14](https://github.com/EricScottLin/avatarpin/issues/14) | 工程文件尚未保存/读取 | 待做 |
 
-> 已关闭：#1（CI 失败）、#3（头像内存态）、#6（脚本变异测试）、#8（AppIcon 缺失）——都在对应 PR 合并后关闭。
+> 已关闭：#1（CI 失败）、#3（头像内存态）、#6（脚本变异测试）、#8（AppIcon 缺失）、#14（工程文件读写）
+> ——都在对应 PR 合并后关闭。
 
 ## 8. 下一步（按优先级）
 
