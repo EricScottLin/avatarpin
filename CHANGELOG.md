@@ -17,6 +17,9 @@
 - Gradle wrapper（8.14.3），使 Android 构建在任意机器与 CI 上可复现。
 - 应用图标：iOS 补上真实的 1024×1024 无 alpha 图标，与 Android 自适应图标同一套视觉
   （深色底 + 橙色圆环 + 人物剪影）；`tools/make_icon.py` 可重新生成。
+- Android「继续上次编辑」：`ProjectStore` 把源文件副本 + 工程 JSON 存到 `files/session/`
+  （原子写入、读端严格拒绝未知字段/禁用键、64 MB 上限、只保留最近一次）；空态新增入口，
+  头像缺失会明确提示而不是静默用占位圆。取舍见 [ADR-0007](docs/decisions/0007-android-session-restore.md)。
 - Android 头像本地持久化：`AvatarRepository` 把头像以 `files/avatars/<local-ref>.png` 落到应用私有目录
   （内容寻址、原子写入、只接受自己产生的 ref，防路径穿越）；写入失败会在界面上提示而不是静默丢头像。
 

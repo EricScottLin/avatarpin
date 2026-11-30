@@ -14,7 +14,7 @@
 | 样本 manifest | `node fixtures/tools/verify_manifest.mjs fixtures/manifest.json` | ✅ manifest OK |
 | Rust 格式核心 | `cd core-rust && cargo test --workspace --offline` | ✅ 40 项通过 |
 | Rust ↔ 样本交叉校验 | `cargo run --offline --quiet --example verify_fixtures -- ../fixtures/manifest.json` | ✅ fixtures OK |
-| Android 单元测试 | `cd android && gradle :app:testDebugUnitTest --offline` | ✅ 146 项通过 |
+| Android 单元测试 | `cd android && gradle :app:testDebugUnitTest --offline` | ✅ 156 项通过 |
 | Android 构建 + lint | `gradle :app:assembleDebug :app:lintDebug --offline` | ✅ BUILD SUCCESSFUL，`app-debug.apk` 已产出 |
 | iOS 工程静态校验 | `python3 ios/scripts/check_project.py` | ✅ project OK（404 项检查；本机无 Xcode，见 §4） |
 | iOS 校验脚本的变异测试 | `python3 ios/scripts/test_check_project.py` | ✅ 注入 10 类缺陷全部检出（脚本不是恒真闸门） |
@@ -32,7 +32,7 @@
 | SwiftUI Xcode 工程 + 相册权限描述 | `ios/AvatarPin.xcodeproj/project.pbxproj`、`ios/AvatarPin/Info.plist` | 🟡 结构由 `ios/scripts/check_project.py` 校验；**首次在 mac 上打开需配置签名 Team**，本机无 Xcode 无法执行 `xcodebuild` |
 | P0 前两项：真实扩展名 / 预览与导出素材一致 | `ios/AvatarPin/Media/`、`android/.../media/MediaStoreWriter.kt`、`android/.../editor/EditorSession.kt` | 🟡 代码 + 单测；真实判定需真机 |
 | Project JSON schema + 工程文件随导出保存 | `contracts/avatarpin-project.schema.json` + 两端模型 | ✅（三端读同一份示例文件） |
-| Android 编辑器 + 格式探测测试 | `android/app/src/main/java/app/avatarpin/` | ✅（146 项 JVM 单测） |
+| Android 编辑器 + 格式探测测试 | `android/app/src/main/java/app/avatarpin/` | ✅（156 项 JVM 单测） |
 | iPhone 冒烟："导出后仍是 Live Photo" | `docs/reports/IOS_DEVICE_REPORT.md`（模板） | ⬜ 需真机 |
 
 > 关于"原型源码迁入"：蓝图引用的 `LiveAvatar-iOS-MVP.zip` 未随设计文档提供，`ios/` 是按蓝图第 5 节的责任划分**独立重写**的（见 §6 风险 1）。
@@ -75,6 +75,7 @@
 | 视频逐帧采样 + 轨迹构建 | `media/MotionFaceTracker.kt` | 🟡 MediaCodec 解码需真机 | 🟡 |
 | 编辑状态机（检测→槽位→分配→手动优先→撤销粒度） | `editor/EditorCore.kt` | 15 项 JVM 单测 | ✅ |
 | 头像本地持久化（内容寻址 ref / 原子写入 / ref 白名单） | `editor/AvatarRepository.kt` | 11 项 Robolectric 单测（往返、幂等、重启、损坏、路径穿越、临时文件残留） | ✅ |
+| 「继续上次编辑」会话存档（源文件副本 + 工程 JSON，原子写入、读端严格） | `editor/ProjectStore.kt` | 10 项单测（往返/覆盖/无 .tmp 残留/损坏 JSON/禁用键/缺源/超限/清空/无 meta） | ✅ |
 | 头像裁切 / 占位头像 / 内容寻址 ref | `editor/AvatarStore.kt` | 8 项像素级 JVM 单测（裁切跟随人脸、占位图确定性、ref 内容寻址、贴纸外像素逐字节不变） | ✅ |
 | 编辑器 UI（舞台 + 手势 + 人物列表 + 头像栏 + 动态预览 + 导出菜单） | `ui/EditorScreen.kt`、`ui/EditorViewModel.kt` | 编译 + lint；🟡 人眼检查需真机/模拟器 | 🟡 |
 | 导出到相册（只 INSERT 新行、失败回滚、不覆盖原图） | `media/MediaStoreWriter.kt` | 字段/文件名安全/集合的 JVM 单测 + 🟡 真机相册可见性 | 🟡 |

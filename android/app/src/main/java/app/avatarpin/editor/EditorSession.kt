@@ -42,6 +42,8 @@ class EditorSession(private val context: Context) {
         val isMotionPhoto: Boolean,
         val trackWarnings: List<String>,
         val faceCount: Int,
+        /** 原始 MIME（存档恢复时需要把它写回 meta，便于下次恢复时少一次探测）。 */
+        val mimeType: String? = null,
     )
 
     /**
@@ -134,6 +136,7 @@ class EditorSession(private val context: Context) {
             isMotionPhoto = isMotion,
             trackWarnings = warnings,
             faceCount = detections.size,
+            mimeType = mimeType,
         )
     }
 

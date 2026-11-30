@@ -11,7 +11,7 @@ Kotlin + Jetpack Compose，最小权限、完全离线。MVP 目标：**标准 M
 ```bash
 export JAVA_HOME=/usr/lib/jvm/java-17-openjdk-amd64
 export ANDROID_HOME=/opt/android-sdk            # 或写入 android/local.properties 的 sdk.dir
-./gradlew :app:testDebugUnitTest               # 146 项 JVM 单测（无需设备）
+./gradlew :app:testDebugUnitTest               # 156 项 JVM 单测（无需设备）
 ./gradlew :app:assembleDebug                   # 产出 app/build/outputs/apk/debug/app-debug.apk
 ./gradlew :app:lintDebug                       # abortOnError = true，必须零 error
 ```
@@ -74,6 +74,7 @@ app/src/main/java/app/avatarpin/
 - 厂商私有动态照片格式只探测 + 降级为静态照片。
 - HDR / 10-bit 源导出为 8-bit SDR 并提示。
 - debug APK 约 98 MB（bundled ML Kit 模型），发布需按 ABI 拆分。
+- 「继续上次编辑」只保留最近一次会话，且需要把原文件复制到私有目录（≤64 MB），取舍见 ADR-0007。
 
 ## 权限（隐私闸门）
 

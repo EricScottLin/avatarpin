@@ -53,6 +53,7 @@ Android 有单测逐条尝试 7 种泄漏键，全部必须抛错。
 | 端 | 头像存储 | 导出 | 代码位置 |
 | --- | --- | --- | --- |
 | Android | 应用私有目录 `files/avatars/<local-ref>.png`（重绘为无元数据 PNG；原子写入；ref 白名单防路径穿越） | MediaStore 新建行（`DCIM/AvatarPin`，`IS_PENDING` 先占位后发布） | `editor/AvatarStore.kt`、`media/MediaStoreWriter.kt` |
+| Android「继续上次编辑」 | `files/session/`：`source.bin`（用户选中文件的原始字节副本，≤64 MB）+ `project.json` + `meta.json`；原子写入，读端严格拒绝未知字段/禁用键；只保留最近一次会话 | 同上 | `editor/ProjectStore.kt`、[ADR-0007](decisions/0007-android-session-restore.md) |
 | iOS | 应用沙盒 `Application Support/Avatars`，重绘为无元数据 PNG | `PHAssetCreationRequest` 新建资源 | `Editor/AvatarStore.swift`、`Media/PhotoLibraryService.swift` |
 | Web 演示 | 只在内存/IndexedDB 内，不上传 | 浏览器下载 PNG | `web/src/` |
 
@@ -62,6 +63,17 @@ Android 的头像仓库（`editor/AvatarRepository.kt`）只接受自己产生�
 
 两端都只在**导入时**使用照片的 EXIF 方向信息（用于得到"已应用方向"的画布尺寸），
 不读取、不保留 GPS；导出不写回 GPS 字段。
+
+## 会话存档（Android）
+
+为了让「继续上次编辑」在进程被杀后仍可用，Android 会把**用户选中文件的原始字节复制一份**到
+`files/session/source.bin`（Photo Picker 的 URI 授权不跨进程重启，只能复制；见
+[ADR-0007](decisions/0007-android-session-restore.md)）。要点：
+
+- 存在应用私有目录，其他应用不可读，卸载即删除；
+- 只保留**最近一次**会话（覆盖写），超过 64 MB 则放弃存档并在界面提示；
+- 不读取其中的 GPS：导出只写回合成后的像素，工程 JSON 本身禁止位置字段；
+- 用户可在界面清空本地数据（`ProjectStore.clear()`）。
 
 ## 日志与崩溃
 

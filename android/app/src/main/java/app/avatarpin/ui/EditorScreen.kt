@@ -46,6 +46,7 @@ import androidx.compose.material3.FloatingActionButton
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.Slider
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
@@ -108,7 +109,11 @@ fun EditorScreen(
             TopBar(state = state, vm = vm, onPickPhoto = onPickPhoto)
             Box(modifier = Modifier.weight(1f)) {
                 when (state.stage) {
-                    EditorUiState.Stage.Empty -> EmptyState(onPickPhoto)
+                    EditorUiState.Stage.Empty -> EmptyState(
+                        onPickPhoto = onPickPhoto,
+                        canRestore = state.canRestore,
+                        onRestore = vm::restoreLastSession,
+                    )
                     EditorUiState.Stage.Loading -> LoadingOverlay(state.progress ?: "处理中…")
                     else -> Stage(state = state, vm = vm)
                 }
@@ -207,7 +212,11 @@ private fun ExportButton(state: EditorUiState, vm: EditorViewModel) {
 }
 
 @Composable
-private fun EmptyState(onPickPhoto: () -> Unit) {
+private fun EmptyState(
+    onPickPhoto: () -> Unit,
+    canRestore: Boolean,
+    onRestore: () -> Unit,
+) {
     Column(
         modifier = Modifier.fillMaxSize().padding(32.dp),
         horizontalAlignment = Alignment.CenterHorizontally,
@@ -227,6 +236,15 @@ private fun EmptyState(onPickPhoto: () -> Unit) {
             Icon(Icons.Filled.Add, contentDescription = null)
             Spacer(Modifier.width(8.dp))
             Text("选照片")
+        }
+        if (canRestore) {
+            Spacer(Modifier.height(12.dp))
+            // 只有确实存在完整存档时才出现：点了才发现"没有存档"是最差的交互
+            OutlinedButton(onClick = onRestore, modifier = Modifier.testTag("restore-session")) {
+                Icon(Icons.Filled.Refresh, contentDescription = null)
+                Spacer(Modifier.width(8.dp))
+                Text("继续上次编辑")
+            }
         }
     }
 }
