@@ -20,6 +20,13 @@
 
 - 统一 Rust 代码格式（`cargo fmt`），并把 `cargo fmt --check` 纳入 CI。
 
+### 修复
+
+- iOS 静态校验脚本的盲点：原本只检查"文件里出现过 `missingAvatarImages`"，删掉实况导出的
+  缺素材闸门后仍会通过。现在分别统计实况导出与静态导出两道闸门。
+- CI 的 Android job 不再使用 `android-actions/setup-android`（它在 runner 上覆盖 cmdline-tools
+  后卡在许可证交互，退出码 1），改为断言 runner 自带 SDK；相关 action 升到 v5。
+
 ## [0.1.0] - 2026-11-21
 
 首个可运行的完整切片：三端模型层 + Android 客户端 + Web 演示 + Rust 格式核心 + 全部文档。

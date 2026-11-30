@@ -136,6 +136,23 @@ python3 ios/scripts/check_project.py --verbose  # 逐项打印
 这个脚本**不能替代编译**：它能证明"工程结构正确、模型与契约一致、关键 API 用法正确"，
 不能证明"能过类型检查"。第一次在 macOS 上打开时仍可能遇到编译错误——请以 `xcodebuild` 为准。
 
+### 校验脚本自己也有测试
+
+一个恒真的检查脚本比没有检查更危险。所以 `ios/scripts/test_check_project.py` 会对它做
+**变异测试**：把 `ios/` 与 `contracts/` 复制到临时目录，逐类注入真实缺陷，断言脚本必须报错：
+
+```bash
+python3 ios/scripts/test_check_project.py            # 期望：变异检出 9/9，PASS
+```
+
+当前覆盖 9 类缺陷：模型多声明 schema 没有的 key、直径上限被放宽、枚举缺值、
+`forbiddenKeys` 漏项、pbxproj 悬空引用、源码出现 `URLSession`、能力被标成 `verified`、
+测试文件被删、缺素材闸门被移除。
+
+这个测试抓到过一个真实盲点：脚本原本只检查"文件里出现过 `missingAvatarImages`"，
+删掉实况导出的那道闸门后仍会通过（静态导出的同名字符串还在）。现在改成分别统计两道闸门。
+另外，如果将来有人把某项检查改松（例如 `guard_count >= 2` 改成 `>= 0`），这个测试会立刻变红。
+
 ---
 
 ## 4. 隐私与安全设计（不可回退）

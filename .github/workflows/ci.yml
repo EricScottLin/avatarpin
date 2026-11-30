@@ -185,6 +185,10 @@ jobs:
       # 它**不能**替代 xcodebuild：能证明结构正确、契约一致，不能证明类型检查通过。
       - name: 静态校验（工程结构 + 契约一致性）
         run: python3 ios/scripts/check_project.py --verbose
+      # 校验脚本自身也必须被测试：注入 9 类真实缺陷，每一类都必须让它报错。
+      # 否则“project OK”可能只是脚本恒真的假绿灯。
+      - name: 变异测试（证明闸门不空转）
+        run: python3 ios/scripts/test_check_project.py
 
   ci:
     name: CI 通过
