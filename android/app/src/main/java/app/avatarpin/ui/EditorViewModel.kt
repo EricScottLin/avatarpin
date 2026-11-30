@@ -8,6 +8,7 @@ import app.avatarpin.editor.AvatarRepository
 import app.avatarpin.editor.AvatarStore
 import app.avatarpin.editor.EditorCore
 import app.avatarpin.editor.EditorSession
+import app.avatarpin.editor.ProjectStore
 import app.avatarpin.media.MediaStoreWriter
 import app.avatarpin.motionphoto.MotionPhotoExporter
 import app.avatarpin.motionphoto.MotionPhotoProbe
@@ -45,6 +46,8 @@ data class EditorUiState(
     val error: String? = null,
     val exports: List<ExportRecord> = emptyList(),
     val canUndo: Boolean = false,
+    /** 本地是否存在可恢复的上次编辑会话（决定空态是否显示「继续上次编辑」）。 */
+    val canRestore: Boolean = false,
 ) {
     enum class Stage { Empty, Loading, Editing, Exporting }
 
@@ -73,6 +76,20 @@ class EditorViewModel(application: Application) : AndroidViewModel(application) 
      */
     private val avatarRepository: AvatarRepository by lazy {
         AvatarRepository.inAppFilesDir(getApplication<Application>().filesDir)
+    }
+
+    /** 上次编辑会话的本地存档（源文件副本 + 工程 JSON），见 `ProjectStore` 与 ADR-0007。 */
+    private val projectStore: ProjectStore by lazy {
+        ProjectStore.inAppFilesDir(getApplication<Application>().filesDir)
+    }
+
+    init {
+        // 只做一次"有没有存档"的探测；真正的读取在用户点「继续上次编辑」时发生，
+        // 避免启动就解码一张大图、把冷启动拖慢。
+        viewModelScope.launch {
+            val available = withContext(Dispatchers.IO) { projectStore.hasSession() }
+            _state.update { it.copy(canRestore = available) }
+        }
     }
 
     private val session = EditorSession(application)
@@ -123,6 +140,7 @@ class EditorViewModel(application: Application) : AndroidViewModel(application) 
                     avatarOrder = emptyList(),
                     warnings = warnings,
                 )
+                persistSession()
             }.onFailure { error ->
                 _state.update {
                     it.copy(
@@ -132,6 +150,110 @@ class EditorViewModel(application: Application) : AndroidViewModel(application) 
                     )
                 }
             }
+        }
+    }
+
+    // ------------------------------------------------------------ 会话存档
+
+    /**
+     * 把当前会话（源文件副本 + 工程 JSON）写到应用私有目录。
+     *
+     * 存档失败不能打断编辑，但也不能假装成功：失败/超限都会转成界面上的 warning。
+     */
+    private fun persistSession() {
+        val current = opened ?: return
+        val project = _state.value.project ?: return
+        viewModelScope.launch {
+            val result = withContext(Dispatchers.IO) {
+                projectStore.save(project, current.sourceBytes, current.mimeType)
+            }
+            val message = when (result) {
+                ProjectStore.SaveResult.Saved -> {
+                    _state.update { it.copy(canRestore = true) }
+                    return@launch
+                }
+                ProjectStore.SaveResult.SkippedTooLarge ->
+                    "照片超过 64 MB，未保存“继续上次编辑”的存档（不影响本次导出）"
+                is ProjectStore.SaveResult.Failed ->
+                    "无法保存本地存档：${result.reason}（不影响本次导出）"
+            }
+            _state.update { state ->
+                if (state.warnings.contains(message)) state
+                else state.copy(warnings = state.warnings + message)
+            }
+        }
+    }
+
+    /**
+     * 恢复上次编辑会话。
+     *
+     * 恢复的是**源文件的副本**，因此导出仍是全分辨率；头像从本地仓库按 `avatarRef` 取回，
+     * 取不到的会在界面上明确提示（绝不静默用灰色占位圆导出）。
+     */
+    fun restoreLastSession() {
+        if (_state.value.stage == EditorUiState.Stage.Loading) return
+        _state.update {
+            it.copy(stage = EditorUiState.Stage.Loading, progress = "恢复上次编辑…", error = null)
+        }
+        viewModelScope.launch {
+            val snapshot = withContext(Dispatchers.IO) { projectStore.load() }
+            if (snapshot == null) {
+                _state.update {
+                    it.copy(
+                        stage = EditorUiState.Stage.Empty,
+                        progress = null,
+                        canRestore = false,
+                        error = "上次编辑的存档已损坏，无法恢复。请重新选一张照片。",
+                    )
+                }
+                return@launch
+            }
+            val background = withContext(Dispatchers.IO) {
+                runCatching {
+                    app.avatarpin.media.ImageCodec.decode(snapshot.sourceBytes, EditorUiState.PREVIEW_MAX_SIDE)
+                }.getOrNull()
+            }
+            val avatars = withContext(Dispatchers.IO) {
+                snapshot.project.people.mapNotNull { person ->
+                    person.avatarRef?.let { ref -> avatarRepository.get(ref)?.let { ref to it } }
+                }.toMap()
+            }
+            opened = EditorSession.Opened(
+                uri = Uri.parse("avatarpin://restored-session"),
+                sourceBytes = snapshot.sourceBytes,
+                canvas = snapshot.project.canvas,
+                people = snapshot.project.people,
+                project = snapshot.project,
+                hasGps = false,
+                isMotionPhoto = snapshot.project.source.isMotionPhoto,
+                trackWarnings = emptyList(),
+                faceCount = snapshot.project.people.size,
+                mimeType = snapshot.mimeType,
+            )
+            undoStack.clear()
+            redoStack.clear()
+            val warnings = ArrayList<String>()
+            warnings += if (snapshot.savedAt != null) {
+                "已恢复上次编辑（存档时间 ${snapshot.savedAt}）"
+            } else {
+                "已恢复上次编辑"
+            }
+            val assigned = snapshot.project.people.count { it.avatarRef != null }
+            val missing = assigned - avatars.size
+            if (missing > 0) {
+                warnings += "有 $missing 个头像素材已丢失，请重新选择（缺失时无法导出）"
+            }
+            if (snapshot.project.source.isMotionPhoto) {
+                warnings += "动态照片的逐帧跟随尚未接入，导出时头像固定在封面位置"
+            }
+            _state.value = EditorUiState(
+                stage = EditorUiState.Stage.Editing,
+                background = background,
+                project = snapshot.project,
+                avatars = avatars,
+                avatarOrder = avatars.keys.toList(),
+                warnings = warnings,
+            )
         }
     }
 
@@ -192,6 +314,7 @@ class EditorViewModel(application: Application) : AndroidViewModel(application) 
         // 先落盘再更新 UI：写不进去要让用户知道，而不是"看起来贴上了、重启就没了"。
         val persisted = runCatching { avatarRepository.put(avatar, ref) }
         _state.update { it.copy(avatars = it.avatars + (ref to avatar), avatarOrder = it.avatarOrder + ref) }
+        persistSession()
         _state.update { current ->
             if (persisted.isSuccess) {
                 current.copy(toast = "已贴到「" + personLabel(person) + "」")

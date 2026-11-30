@@ -10,3 +10,4 @@
 | [0004](0004-android-minsdk-and-mediastore.md) | `minSdk = 29` + MediaStore 只 INSERT 新行 | 已采纳 |
 | [0005](0005-rust-format-core-shared.md) | 格式核心用 Rust 双端复用，测试与样本交叉校验 | 已采纳 |
 | [0006](0006-honest-capability-status.md) | 能力状态分 `verified / codeReady / experimental / blocked`，没真机证据不写"支持" | 已采纳 |
+| [0007](0007-android-session-restore.md) | Android「继续上次编辑」= 私有目录存源文件副本 + 工程 JSON（原子写入、读端严格） | 已采纳 |
