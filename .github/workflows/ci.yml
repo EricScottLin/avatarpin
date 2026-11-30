@@ -192,7 +192,10 @@ jobs:
 
   ios-swift-parse:
     name: iOS Swift 语法解析（Linux，非编译）
-    runs-on: ubuntu-latest
+    # 钉 24.04：swift-actions/setup-swift 还没有 Ubuntu 26.04 的工具链，
+    # 在 ubuntu-latest（已升到 26.04）上会直接报 "Version 26.04 of Ubuntu is not supported"。
+    # 等 setup-swift 支持新版本后可以改回 ubuntu-latest。
+    runs-on: ubuntu-24.04
     steps:
       - uses: actions/checkout@v5
       # 没有 macOS runner，但 Swift 官方提供 Linux 工具链：`swiftc -parse` 不需要
