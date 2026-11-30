@@ -16,7 +16,8 @@
 | Rust ↔ 样本交叉校验 | `cargo run --offline --quiet --example verify_fixtures -- ../fixtures/manifest.json` | ✅ fixtures OK |
 | Android 单元测试 | `cd android && gradle :app:testDebugUnitTest --offline` | ✅ 135 项通过 |
 | Android 构建 + lint | `gradle :app:assembleDebug :app:lintDebug --offline` | ✅ BUILD SUCCESSFUL，`app-debug.apk` 已产出 |
-| iOS 工程静态校验 | `python3 ios/scripts/check_project.py` | ✅ project OK（395 项检查；本机无 Xcode，见 §4） |
+| iOS 工程静态校验 | `python3 ios/scripts/check_project.py` | ✅ project OK（396 项检查；本机无 Xcode，见 §4） |
+| iOS 校验脚本的变异测试 | `python3 ios/scripts/test_check_project.py` | ✅ 注入 9 类缺陷全部检出（脚本不是恒真闸门） |
 | 契约严格性（读端） | `gradle :app:testDebugUnitTest --tests 'app.avatarpin.model.*'` | ✅ 未知字段报错、禁止键清单与 schema 逐条相同 |
 | 动态照片逐帧跟随（像素级） | `gradle :app:testDebugUnitTest --tests '*MotionFrameRenderTest'` | ✅ 4 项：每帧头像贴在该帧人脸（误差 <2% 画宽）、手动位置不跟随、不可靠区间仍绘制并标记、静态照片不受时间影响 |
 | Android 隐私闸门（权限） | `gradle :app:testDebugUnitTest --tests '*ManifestPrivacyTest'` + `aapt2 dump permissions app-debug.apk` | ✅ 合并产物与 APK 里均无 `INTERNET`/`ACCESS_NETWORK_STATE`/`AD_ID` |

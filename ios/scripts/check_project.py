@@ -908,6 +908,17 @@ def check_instance_api_usage() -> None:
     check("校验覆盖静态图导出", session.count("requireAllAvatars") >= 1, "静态图导出未走闸门")
     context = strip_comments(read(APP_DIR / "Media" / "StickerRenderContext.swift"))
     check("缺素材抛 missingAvatarImages", "missingAvatarImages" in context, "缺少明确的缺素材错误（不能静默导出灰色占位）")
+    # 两道导出路径（实况 / 静态）**各自**都要有缺素材闸门。
+    # 只检查“文件里出现过 missingAvatarImages”是不够的：删掉其中一条，另一条还在，
+    # 字符串检查仍会通过。这是变异测试（test_check_project.py）抓出来的真实盲点。
+    exporters = strip_comments(read(APP_DIR / "Media" / "LivePhotoExporter.swift"))
+    guard_body = "guard missing.isEmpty else { throw MediaError.missingAvatarImages(refs: missing) }"
+    guard_count = exporters.count(guard_body)
+    check(
+        "实况导出与静态导出各有缺素材闸门",
+        guard_count >= 2,
+        f"LivePhotoExporter.swift 里只有 {guard_count} 处缺素材闸门（应为 2：Live Photo 与静态图各一）",
+    )
     check("灰色占位只在预览层使用", "预览" in read(APP_DIR / "Render" / "AvatarCompositor.swift"), "占位图语义需注明仅预览")
 
     vm = strip_comments(read(APP_DIR / "Editor" / "EditorViewModel.swift"))
