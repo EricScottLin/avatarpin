@@ -13,6 +13,9 @@
 ### 新增
 
 - 建立 GitHub 仓库与正式项目流程（CI、issue/PR 模板、行为准则、安全策略）。
+- iOS Swift 语法解析门禁：`ios/scripts/check_swift_syntax.py` 用 Swift Linux 工具链跑
+  `swiftc -parse`，新增 CI job `ios-swift-parse`——在没有 macOS 的情况下也能在 PR 阶段发现语法错误
+  （明确不替代 `xcodebuild`）。
 - `ci.yml`：契约 / Web / 样本 / Rust / Android / iOS 静态校验六个独立 job + `CI 通过` 汇总门禁。
 - Gradle wrapper（8.14.3），使 Android 构建在任意机器与 CI 上可复现。
 - 应用图标：iOS 补上真实的 1024×1024 无 alpha 图标，与 Android 自适应图标同一套视觉

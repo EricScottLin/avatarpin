@@ -149,6 +149,22 @@ python3 ios/scripts/test_check_project.py            # 期望：变异检出 10/
 `forbiddenKeys` 漏项、pbxproj 悬空引用、源码出现 `URLSession`、能力被标成 `verified`、
 测试文件被删、AppIcon 图片缺失、缺素材闸门被移除。
 
+### 语法解析（Linux 可跑，非编译）
+
+```bash
+python3 ios/scripts/check_swift_syntax.py --verbose     # 需要 PATH 里有 swiftc，或设置 SWIFTC=...
+```
+
+Swift 官方提供 Linux 工具链；`swiftc -parse` 不做类型检查、不解析 `import`，因此不需要
+UIKit/SwiftUI，能在 Linux 上抓出**语法级**错误（漏括号、错关键字、坏的字符串插值等）。
+CI 的 `ios-swift-parse` job 会在每个 PR 上跑它。
+
+**边界必须说清**：它不能替代 `xcodebuild`——类型错误、API 误用、`@available` 可用性、
+协议一致性都检查不到。iOS 是否"能编译"仍只有 macOS 能回答（issue #5）。
+
+逐文件解析而不是一次传全部：仓库里存在两个同名文件（`Faces/FaceTrack.swift` 与
+`Models/FaceTrack.swift`），一次传多个会让 swiftc 以 "filename used twice" 报错。
+
 这个测试抓到过一个真实盲点：脚本原本只检查"文件里出现过 `missingAvatarImages`"，
 删掉实况导出的那道闸门后仍会通过（静态导出的同名字符串还在）。现在改成分别统计两道闸门。
 另外，如果将来有人把某项检查改松（例如 `guard_count >= 2` 改成 `>= 0`），这个测试会立刻变红。

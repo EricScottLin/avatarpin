@@ -190,11 +190,25 @@ jobs:
       - name: 变异测试（证明闸门不空转）
         run: python3 ios/scripts/test_check_project.py
 
+  ios-swift-parse:
+    name: iOS Swift 语法解析（Linux，非编译）
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v5
+      # 没有 macOS runner，但 Swift 官方提供 Linux 工具链：`swiftc -parse` 不需要
+      # UIKit/SwiftUI，能在 Linux 上抓出语法错误（漏括号、错关键字、坏插值等）。
+      # 这**不**等于编译通过：类型检查、API 可用性仍必须在 macOS 上验证（issue #5）。
+      - uses: swift-actions/setup-swift@v2
+        with:
+          swift-version: '6.0'
+      - name: 语法解析
+        run: python3 ios/scripts/check_swift_syntax.py --verbose
+
   ci:
     name: CI 通过
     # 分支保护只需要这一个 required check：它把各平台的结论汇总成单一信号。
     if: always()
-    needs: [contracts, web, fixtures, rust, android, ios-static]
+    needs: [contracts, web, fixtures, rust, android, ios-static, ios-swift-parse]
     runs-on: ubuntu-latest
     steps:
       - name: 汇总各 job 结果
@@ -203,7 +217,7 @@ jobs:
         run: |
           echo "$NEEDS"
           failed=0
-          for job in contracts web fixtures rust android ios-static; do
+          for job in contracts web fixtures rust android ios-static ios-swift-parse; do
             result=$(python3 -c "import json,os; print(json.loads(os.environ['NEEDS'])['$job']['result'])")
             echo "$job: $result"
             if [ "$result" != "success" ]; then

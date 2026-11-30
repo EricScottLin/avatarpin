@@ -54,6 +54,7 @@ cd android && ./gradlew :app:testDebugUnitTest :app:assembleDebug :app:lintDebug
 # 6. iOS 静态校验（Linux 可跑；不能替代 Xcode 编译）
 python3 ios/scripts/check_project.py
 python3 ios/scripts/test_check_project.py   # 变异测试：证明静态校验脚本真的会报错（10/10）
+python3 ios/scripts/check_swift_syntax.py   # Swift 语法解析（需 swiftc；CI 上由 setup-swift 提供）
 ```
 
 CI 的最终信号是 **`CI 通过`** 这个汇总 job；分支保护只要求它一个。

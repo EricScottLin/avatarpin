@@ -29,6 +29,7 @@
 | A4 | Android 构建 + lint | `cd android && gradle :app:assembleDebug :app:lintDebug --offline` | ✅ `BUILD SUCCESSFUL`，产出 `app-debug.apk`；lint `abortOnError` 下零 error |
 | A5 | iOS 工程静态校验 | `python3 ios/scripts/check_project.py` | ✅ `project OK`（395 项）：pbxproj 真解析、scheme 与 target 关系、源码文件存在、与 `contracts/` 逐条比对、无联网代码 |
 | A6 | iOS 单元测试 | `xcodebuild -scheme AvatarPin test` | ⬜ 需 macOS：86 个 XCTest 用例已写，本机无法执行；**iOS 代码从未编译过**，以此命令为准 |
+| A6b | iOS Swift 语法解析（Linux） | `python3 ios/scripts/check_swift_syntax.py` | ✅ 30 个文件通过（CI job `ios-swift-parse`）；只查语法，不查类型/API 可用性 |
 | A7 | Rust 格式核心 | `cd core-rust && cargo test --workspace --offline` | ✅ 40 项通过 |
 | A8 | Rust 交叉编译 | `cargo build --release --target aarch64-linux-android` | ⬜ 未执行：本机 Rust 只装了 host std（Android target 未安装）且 NDK 不在 SDK 内；此前“已验证 Android target”的说法已更正 |
 | A9 | 交叉实现一致性 | `gradle :app:testDebugUnitTest --tests '*CrossCheckFixturesTest'` + `cargo run --example verify_fixtures -- ../fixtures/manifest.json` | ✅ 两侧对同一批合成样本的结论与 manifest 完全一致（`fixtures OK`） |
