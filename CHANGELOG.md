@@ -15,6 +15,8 @@
 - 建立 GitHub 仓库与正式项目流程（CI、issue/PR 模板、行为准则、安全策略）。
 - `ci.yml`：契约 / Web / 样本 / Rust / Android / iOS 静态校验六个独立 job + `CI 通过` 汇总门禁。
 - Gradle wrapper（8.14.3），使 Android 构建在任意机器与 CI 上可复现。
+- Android 头像本地持久化：`AvatarRepository` 把头像以 `files/avatars/<local-ref>.png` 落到应用私有目录
+  （内容寻址、原子写入、只接受自己产生的 ref，防路径穿越）；写入失败会在界面上提示而不是静默丢头像。
 
 ### 变更
 

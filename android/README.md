@@ -11,7 +11,7 @@ Kotlin + Jetpack Compose，最小权限、完全离线。MVP 目标：**标准 M
 ```bash
 export JAVA_HOME=/usr/lib/jvm/java-17-openjdk-amd64
 export ANDROID_HOME=/opt/android-sdk            # 或写入 android/local.properties 的 sdk.dir
-./gradlew :app:testDebugUnitTest               # 135 项 JVM 单测（无需设备）
+./gradlew :app:testDebugUnitTest               # 146 项 JVM 单测（无需设备）
 ./gradlew :app:assembleDebug                   # 产出 app/build/outputs/apk/debug/app-debug.apk
 ./gradlew :app:lintDebug                       # abortOnError = true，必须零 error
 ```
